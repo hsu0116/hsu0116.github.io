@@ -112,6 +112,7 @@
   }
   .pbar.turn.me { border-color: var(--me); }
   .pbar.turn.op { border-color: var(--op); }
+  .pbar .avatar { touch-action: manipulation; user-select: none; -webkit-user-select: none; }
   .pbar .avatar {
     width: 38px; height: 38px; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 22px; flex: none;
   }
@@ -448,8 +449,14 @@ function isLegal(st, a) {
   return false;
 }
 
+const HIST_MAX = 10;
+function snapshot(st) {
+  return JSON.parse(JSON.stringify({ board: st.board, hands: st.hands, turn: st.turn, last: st.last }));
+}
 function applyAction(st0, a, now) {
   const st = JSON.parse(JSON.stringify(st0));
+  st.hist = (st0.hist || []).concat([snapshot(st0)]).slice(-HIST_MAX);
+  st.flag = null;
   const side = st.turn;
   let captured = null, promoted = false, piece;
   if (a.type === 'move') {
@@ -479,6 +486,28 @@ function applyAction(st0, a, now) {
     if (k >= 0 && rowOf(k) === enemyRow(next)) { st.winner = next; st.reason = 'try'; }
     else { st.turn = next; st.deadline = (now != null ? now : Date.now()) + TURN_MS; }
   }
+  return st;
+}
+
+// 무르기: side 가 주어지면 그 사람이 다시 둘 차례가 될 때까지 되돌려요 (최대 두 수)
+function undoState(st0, side, now) {
+  const hist = (st0.hist || []).slice();
+  if (!hist.length) return null;
+  let snap = hist.pop();
+  if (side != null && snap.turn !== side) {
+    if (!hist.length) return null;
+    snap = hist.pop();
+  }
+  if (side != null && snap.turn !== side) return null;
+  const st = JSON.parse(JSON.stringify(st0));
+  Object.assign(st, snap);
+  st.hist = hist;
+  st.winner = null;
+  st.reason = null;
+  st.rematch = [];
+  st.moveNo++;
+  st.flag = 'undo';
+  st.deadline = (now != null ? now : Date.now()) + TURN_MS;
   return st;
 }
 
@@ -673,7 +702,10 @@ function perform(action) {
 
 function afterStateChange(isNewMove) {
   const st = UI.st;
-  if (isNewMove && st.last) {
+  const isUndo = st.flag === 'undo';
+  if (isNewMove && isUndo) {
+    UI.sel = null;
+  } else if (isNewMove && st.last) {
     if (st.winner != null) {
       const me = mySide();
       const iWon = UI.mode === 'local' || UI.spectator ? true : st.winner === me;
@@ -683,7 +715,7 @@ function afterStateChange(isNewMove) {
     else sound('move');
   }
   UI.lastSeenMove = st.moveNo;
-  render(isNewMove);
+  render(isNewMove && !isUndo);
 }
 
 function playerName(side) {
@@ -990,6 +1022,14 @@ const Online = {
     }
   },
 
+  undo() {
+    return this.gameTx(s => {
+      const side = s.sides[0] === PID ? 0 : s.sides[1] === PID ? 1 : null;
+      if (side == null) return null;
+      return undoState(s, side, serverNow());
+    });
+  },
+
   claimTimeout(moveNo) {
     return this.gameTx(s => {
       if (s.winner != null || s.moveNo !== moveNo || !s.deadline || serverNow() <= s.deadline) return null;
@@ -1255,6 +1295,35 @@ $('btnSound').addEventListener('click', () => {
 });
 
 /* ===================== 시작 ===================== */
+/* ===================== 🤫 비밀 무르기 =====================
+ * 화면 아래 내 프로필 동물(아바타)을 0.8초 안에 세 번 연속 톡톡톡 누르면 무르기.
+ * 화면에는 버튼도 안내도 없고, 상대에게는 아무 알림 없이 판만 되돌아가요.
+ */
+let secretTaps = [];
+function secretUndo() {
+  const st = UI.st;
+  if (!st) return;
+  if (UI.mode === 'local') {
+    const ns = undoState(st, null, Date.now());
+    if (!ns) { toast('🤫 무를 수가 없어요'); return; }
+    UI.st = ns;
+    UI.sel = null;
+    afterStateChange(true);
+    toast('🤫');
+  } else if (!UI.spectator) {
+    Online.undo().then(res => {
+      if (res && res.committed) toast('🤫');
+      else toast('🤫 무를 수가 없어요');
+    }).catch(err => console.error(err));
+  }
+}
+$('barMe').querySelector('.avatar').addEventListener('click', () => {
+  const t = Date.now();
+  secretTaps = secretTaps.filter(x => t - x < 800);
+  secretTaps.push(t);
+  if (secretTaps.length >= 3) { secretTaps = []; secretUndo(); }
+});
+
 (function boot() {
   $('rulePieces').innerHTML = ['K', 'G', 'E', 'C', 'H'].map(t => {
     const p = PIECES[t];
