@@ -319,7 +319,8 @@
     <h3>🎒 잡은 말</h3>
     <ul>
       <li>잡은 말은 내 것이 돼요. 나비를 잡으면 애벌레로 돌아와요.</li>
-      <li>내 차례에 움직이는 대신, 잡은 말 하나를 <b>내 진영의 빈칸</b>에 놓을 수 있어요.</li>
+      <li>내 차례에 움직이는 대신, 잡은 말 하나를 <b>빈칸</b>에 놓을 수 있어요.</li>
+      <li>단, <b>상대 진영</b>에는 놓을 수 없어요. 그래서 놓자마자 나비가 되는 일은 없어요.</li>
     </ul>
     <h3>🏆 이기는 법</h3>
     <ul>
@@ -405,9 +406,10 @@ function moveTargets(st, from) {
   return out;
 }
 
+// 잡은 말은 상대 진영(상대 쪽 끝 줄)을 뺀 빈칸 어디든 놓을 수 있어요
 function dropTargets(st, side) {
-  const r = HOME_ROW[side], out = [];
-  for (let c = 0; c < 3; c++) if (!st.board[at(r, c)]) out.push(at(r, c));
+  const out = [];
+  for (let i = 0; i < 12; i++) if (!st.board[i] && rowOf(i) !== enemyRow(side)) out.push(i);
   return out;
 }
 
@@ -616,7 +618,7 @@ function onHandClick(side, t) {
   if (UI.sel && UI.sel.kind === 'hand' && UI.sel.piece === t) UI.sel = null;
   else {
     UI.sel = { kind: 'hand', piece: t };
-    if (dropTargets(UI.st, side).length === 0) toast('내 진영에 빈칸이 없어요');
+    if (dropTargets(UI.st, side).length === 0) toast('놓을 수 있는 빈칸이 없어요');
   }
   render();
 }
