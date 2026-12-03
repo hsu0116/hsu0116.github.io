@@ -121,6 +121,15 @@
   .pbar .name { font-size: 18px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .pbar .sub { font-size: 13px; color: var(--ink-soft); }
   .pbar .sub .off { color: var(--danger); }
+  .timer {
+    flex: none; min-width: 66px; text-align: center; font-size: 19px; padding: 6px 8px 8px; border-radius: 12px;
+    background: #F6EEE5; color: var(--ink-soft); position: relative; overflow: hidden; font-variant-numeric: tabular-nums;
+  }
+  .timer .fill { position: absolute; left: 0; bottom: 0; height: 4px; background: currentColor; opacity: .6; transition: width .25s linear; }
+  .pbar.me .timer.active { background: var(--me-soft); color: var(--me-deep); }
+  .pbar.op .timer.active { background: var(--op-soft); color: var(--op-deep); }
+  .pbar .timer.active.low { background: var(--danger); color: #fff; animation: blink .5s ease-in-out infinite alternate; }
+  @keyframes blink { from { transform: scale(1); } to { transform: scale(1.08); } }
   .badge { font-size: 12px; padding: 3px 8px; border-radius: 10px; background: #FFF1C9; color: #B9880A; margin-left: 4px; vertical-align: 2px; }
 
   .hand { display: flex; gap: 6px; align-items: center; min-height: 58px; padding: 6px 2px; flex-wrap: wrap; }
@@ -271,6 +280,7 @@
     <div class="pbar op" id="barOp">
       <div class="avatar">🐻</div>
       <div class="info"><div class="name" id="nameOp">상대</div><div class="sub" id="subOp"></div></div>
+      <div class="timer" id="timerOp"><span>1:00</span><i class="fill"></i></div>
     </div>
     <div class="hand" id="handOp"></div>
 
@@ -280,6 +290,7 @@
     <div class="pbar me" id="barMe">
       <div class="avatar">🐯</div>
       <div class="info"><div class="name" id="nameMe">나</div><div class="sub" id="subMe"></div></div>
+      <div class="timer" id="timerMe"><span>1:00</span><i class="fill"></i></div>
     </div>
 
     <div class="status" id="status" style="margin-top:14px"></div>
@@ -327,6 +338,10 @@
       <li>상대 호랑이를 잡으면 승리!</li>
       <li>내 호랑이가 상대 진영에 들어가서, 상대 차례를 버티고 내 차례가 돌아오면 승리!</li>
     </ul>
+    <h3>⏱ 시간 제한</h3>
+    <ul>
+      <li>한 수에 <b>1분</b>이에요. 시간 안에 두지 못하면 져요!</li>
+    </ul>
     <h3>🔵 말 위의 점</h3>
     <ul>
       <li>점이 찍힌 방향으로 한 칸씩 움직일 수 있어요.</li>
@@ -355,6 +370,7 @@ const FIREBASE_CONFIG = {
   appId: "1:596163969981:web:11328dd6df94acfd92c8d4"
 };
 const FB_VERSION = "11.6.1";
+const TURN_MS = window.__TJ_TURN_MS__ || 60 * 1000; // 한 수 제한 시간 (1분)
 
 const CONFIG = window.__TJ_CONFIG__ || FIREBASE_CONFIG;
 const ONLINE_READY = !!(CONFIG.apiKey && CONFIG.databaseURL);
@@ -381,11 +397,12 @@ const rowOf = i => Math.floor(i / 3);
 const colOf = i => i % 3;
 const at = (r, c) => r * 3 + c;
 
-function initialState(sides) {
+function initialState(sides, now) {
   const b = Array(12).fill(null);
   b[at(3,0)] = { t: 'G', s: 0 }; b[at(3,1)] = { t: 'K', s: 0 }; b[at(3,2)] = { t: 'E', s: 0 }; b[at(2,1)] = { t: 'C', s: 0 };
   b[at(0,2)] = { t: 'G', s: 1 }; b[at(0,1)] = { t: 'K', s: 1 }; b[at(0,0)] = { t: 'E', s: 1 }; b[at(1,1)] = { t: 'C', s: 1 };
-  return { board: b, hands: [[], []], turn: 0, moveNo: 0, last: null, winner: null, reason: null, sides: sides || null, rematch: [] };
+  return { board: b, hands: [[], []], turn: 0, moveNo: 0, last: null, winner: null, reason: null, sides: sides || null, rematch: [],
+           deadline: (now != null ? now : Date.now()) + TURN_MS };
 }
 
 function sideDirs(t, s) {
@@ -431,7 +448,7 @@ function isLegal(st, a) {
   return false;
 }
 
-function applyAction(st0, a) {
+function applyAction(st0, a, now) {
   const st = JSON.parse(JSON.stringify(st0));
   const side = st.turn;
   let captured = null, promoted = false, piece;
@@ -460,8 +477,17 @@ function applyAction(st0, a) {
     // 차례가 돌아왔을 때 내 호랑이가 상대 진영에 살아 있으면 승리
     const k = st.board.findIndex(p => p && p.t === 'K' && p.s === next);
     if (k >= 0 && rowOf(k) === enemyRow(next)) { st.winner = next; st.reason = 'try'; }
-    else st.turn = next;
+    else { st.turn = next; st.deadline = (now != null ? now : Date.now()) + TURN_MS; }
   }
+  return st;
+}
+
+// 시간 초과: 지금 둘 차례인 쪽이 져요
+function timeoutState(st0) {
+  const st = JSON.parse(JSON.stringify(st0));
+  st.winner = 1 - st.turn;
+  st.reason = 'timeout';
+  st.moveNo++;
   return st;
 }
 
@@ -501,6 +527,10 @@ function toast(msg) {
   toastTimer = setTimeout(() => el.classList.remove('show'), 2200);
 }
 
+/* 서버 시계 (두 기기의 시간 차이를 맞춰요) */
+let serverOffset = 0;
+const serverNow = () => Date.now() + (UI.mode === 'online' ? serverOffset : 0);
+
 /* 효과음 */
 let audioCtx = null;
 let muted = store.get('tj_muted') === '1';
@@ -509,7 +539,7 @@ function sound(kind) {
   try {
     audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
     const t = audioCtx.currentTime;
-    const notes = { move: [520, 780], capture: [440, 880], win: [523, 659, 784, 1046], drop: [600, 700], lose: [400, 300] }[kind] || [520, 780];
+    const notes = { move: [520, 780], capture: [440, 880], win: [523, 659, 784, 1046], drop: [600, 700], lose: [400, 300], tick: [880] }[kind] || [520, 780];
     notes.forEach((f, i) => {
       const o = audioCtx.createOscillator(), g = audioCtx.createGain();
       const st = t + i * 0.09;
@@ -626,12 +656,12 @@ function onHandClick(side, t) {
 function perform(action) {
   if (!isLegal(UI.st, action)) return;
   if (UI.mode === 'local') {
-    UI.st = applyAction(UI.st, action);
+    UI.st = applyAction(UI.st, action, Date.now());
     afterStateChange(true);
   } else {
     // 반응을 빠르게 보이도록 먼저 화면에 반영하고, 서버에서 확정해요
     const expected = UI.st.moveNo;
-    const optimistic = applyAction(UI.st, action);
+    const optimistic = applyAction(UI.st, action, serverNow());
     UI.st = optimistic;
     afterStateChange(true);
     Online.sendAction(action, expected).catch(err => {
@@ -720,6 +750,7 @@ function render(animate) {
   };
   setBar($('barMe'), $('nameMe'), $('subMe'), v);
   setBar($('barOp'), $('nameOp'), $('subOp'), o);
+  updateTimers();
 
   // 상태 문구
   let text = '';
@@ -773,6 +804,7 @@ function renderResult() {
   const reason = {
     capture: '상대 호랑이를 잡았어요 🐯',
     try: '호랑이가 상대 진영에서 끝까지 버텼어요 🏁',
+    timeout: UI.mode === 'local' ? `${loserName}의 시간이 다 됐어요 ⏰` : `${loserName} 님의 시간이 다 됐어요 ⏰`,
     resign: UI.mode === 'local' ? `${loserName}이 기권했어요 🏳️` : `${loserName} 님이 기권했어요 🏳️`,
   }[st.reason] || '';
   $('resultEmoji').textContent = emoji;
@@ -793,6 +825,49 @@ function renderResult() {
   ov.classList.add('show');
 }
 
+/* ===================== 시간 제한 ===================== */
+function fmtTime(ms) {
+  const sec = Math.max(0, Math.ceil(ms / 1000));
+  return `${Math.floor(sec / 60)}:${String(sec % 60).padStart(2, '0')}`;
+}
+function updateTimers() {
+  const st = UI.st;
+  if (!st) return;
+  const now = serverNow();
+  [[$('timerMe'), UI.viewer], [$('timerOp'), 1 - UI.viewer]].forEach(([el, side]) => {
+    const running = st.winner == null && st.turn === side && st.deadline;
+    const rem = running ? Math.max(0, st.deadline - now) : TURN_MS;
+    el.firstElementChild.textContent = st.winner != null ? '-' : fmtTime(rem);
+    el.lastElementChild.style.width = (running ? (rem / TURN_MS) * 100 : 0) + '%';
+    el.classList.toggle('active', !!running);
+    el.classList.toggle('low', !!running && rem <= 10000);
+  });
+}
+function timerTick() {
+  const st = UI.st;
+  if (!st || !$('screenGame').classList.contains('active')) return;
+  updateTimers();
+  if (st.winner != null || !st.deadline) return;
+  const rem = st.deadline - serverNow();
+  // 내 차례 마지막 5초는 똑딱
+  if (canAct() && rem > 0 && rem <= 5000) {
+    const sec = Math.ceil(rem / 1000);
+    if (UI.lastTickSec !== sec) { UI.lastTickSec = sec; sound('tick'); }
+  }
+  if (rem > 0) return;
+  const key = (UI.lastSeenGameKey || '') + ':' + st.moveNo;
+  if (UI.timeoutClaimedFor === key) return;
+  UI.timeoutClaimedFor = key;
+  UI.sel = null;
+  if (UI.mode === 'local') {
+    UI.st = timeoutState(st);
+    afterStateChange(true);
+  } else if (!UI.spectator) {
+    Online.claimTimeout(st.moveNo).catch(err => { console.error(err); UI.timeoutClaimedFor = null; });
+  }
+}
+setInterval(timerTick, 250);
+
 /* ===================== 로컬(한 기기) 모드 ===================== */
 function startLocal() {
   Online.leave();
@@ -802,7 +877,7 @@ function startLocal() {
   UI.sel = null;
   UI.room = null;
   UI.code = null;
-  UI.st = initialState(null);
+  UI.st = initialState(null, Date.now());
   UI.lastSeenGameKey = 'local-' + Date.now();
   buildBoard();
   showScreen('Game');
@@ -822,6 +897,7 @@ const Online = {
     this.api = dbMod;
     this.db = dbMod.getDatabase(app);
     if (window.__TJ_EMULATOR__) dbMod.connectDatabaseEmulator(this.db, window.__TJ_EMULATOR__.host, window.__TJ_EMULATOR__.port);
+    dbMod.onValue(dbMod.ref(this.db, '.info/serverTimeOffset'), snap => { serverOffset = snap.val() || 0; });
   },
   r(path) { return this.api.ref(this.db, path); },
 
@@ -882,7 +958,7 @@ const Online = {
       const ids = Object.keys(cur.players || {});
       if (ids.length < 2) return;
       const flip = Math.random() < 0.5;
-      cur.game = JSON.stringify(initialState({ 0: flip ? ids[1] : ids[0], 1: flip ? ids[0] : ids[1] }));
+      cur.game = JSON.stringify(initialState({ 0: flip ? ids[1] : ids[0], 1: flip ? ids[0] : ids[1] }, serverNow()));
       cur.gameId = randomId(6);
       cur.status = 'playing';
       return cur;
@@ -902,13 +978,23 @@ const Online = {
   async sendAction(action, expectedMoveNo) {
     const res = await this.gameTx(s => {
       if (s.moveNo !== expectedMoveNo || s.sides[s.turn] !== PID || !isLegal(s, action)) return null;
-      return applyAction(s, action);
+      const now = serverNow();
+      // 제한 시간이 지난 뒤에 도착한 수는 시간 초과 (전송 지연을 감안해 2초 여유)
+      if (s.deadline && now > s.deadline + 2000) return timeoutState(s);
+      return applyAction(s, action, now);
     });
     if (!res.committed) {
       // 서버 상태와 어긋났다면 서버 값으로 되돌려요
       const val = res.snapshot.val();
       if (typeof val === 'string') { UI.st = JSON.parse(val); UI.sel = null; render(false); }
     }
+  },
+
+  claimTimeout(moveNo) {
+    return this.gameTx(s => {
+      if (s.winner != null || s.moveNo !== moveNo || !s.deadline || serverNow() <= s.deadline) return null;
+      return timeoutState(s);
+    });
   },
 
   resign() {
@@ -931,7 +1017,7 @@ const Online = {
       if (!s.rematch.includes(PID)) s.rematch.push(PID);
       if (s.rematch.includes(s.sides[0]) && s.rematch.includes(s.sides[1])) {
         // 선공을 바꿔서 새 판
-        cur.game = JSON.stringify(initialState({ 0: s.sides[1], 1: s.sides[0] }));
+        cur.game = JSON.stringify(initialState({ 0: s.sides[1], 1: s.sides[0] }, serverNow()));
         cur.gameId = randomId(6);
       } else {
         cur.game = JSON.stringify(s);
@@ -1137,7 +1223,7 @@ $('btnResign').addEventListener('click', () => {
 
 $('btnRematch').addEventListener('click', () => {
   if (UI.mode === 'local') {
-    UI.st = initialState(null);
+    UI.st = initialState(null, Date.now());
     UI.sel = null;
     UI.lastSeenGameKey = 'local-' + Date.now();
     $('overlayResult').classList.remove('show');
