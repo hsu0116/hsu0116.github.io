@@ -302,13 +302,19 @@ class Game:
         else:
             know = ["특별한 정보 없음"]
         chat = [f"{m['speaker']}: {m['text']}" for m in self.chat if m["kind"] in ("user", "ai")]
+        alive = [p.name for p in self.alive()]
+        self.rng.shuffle(alive)  # 목록 순서 때문에 특정 사람을 더 의심하지 않게 (실험: 맨 앞 사람이 55% 의심받음)
+        facts = [f"{n}: 오늘 {self.spoke_today(n)}번 말함" for n in alive]
+        facts += [f"{a}가 {t}를 의심함" for d, a, t in self.accusations if d == self.day]
+        facts += [f"{n}가 {CLAIM_WORD[c[0]]}라고 주장함" for n, c in self.claims.items()]
         return {
             "게임": "마피아 게임 (4명: 마피아1, 경찰1, 의사1, 시민1)",
             "너": ai.name,
             "너의 직업(비밀)": ai.role,
             "너만 아는 정보": know,
             "지금": f"{self.day}일차 {'밤' if self.phase == 'night' else '낮'}",
-            "살아있는 사람": [p.name for p in self.alive()],
+            "살아있는 사람": alive,
+            "오늘 확인된 사실": facts,
             "게임 기록": self.log[-20:],
             "최근 채팅": chat[-CHAT_WINDOW:],
         }
@@ -332,6 +338,9 @@ class Brain:
             return None
         from typesafe_sdk import Choice
 
+        items = list(criteria.items())
+        g.rng.shuffle(items)  # 보기 순서도 섞는다 (앞쪽 보기를 더 고르는 경향 방지)
+        criteria = dict(items)
         g.calls += 1
         try:
             r = self.client.system_one(
