@@ -1,0 +1,448 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>나의 기억의 궁전</title>
+<meta name="claude:search" content="기억의 궁전(장소법) 암기 도구. 방 10곳에 장소 10개씩 모두 100개의 자리와 00부터 99까지의 숫자 대체 단어표를 담고 있다. 문 모양 버튼으로 방을 고르고, 단어와 장소를 직접 고쳐 쓰고, 숫자 카드 퀴즈와 긴 숫자 외우기 연습을 할 수 있다. 메이저 시스템, 숫자 페그, 로사이 기억법과 비슷하다.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#150d1b);--ink:light-dark(#1d1422,#f3ecf6);--mute:light-dark(#6b5f72,#b3a6ba);
+--wall:#2a1836;--wall2:#3a2449;--floor:#5b3a2a;--accent:#ff4f86;--line:light-dark(#e7e0ea,#33263d);--card:light-dark(#faf7fb,#1f1527);
+--focus:#ffb000}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans KR",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Jua,"Noto Sans KR",sans-serif;font-weight:400;line-height:1.05;margin:0}
+button,input,select,textarea{font:inherit;font-size:16px;color:inherit}
+button{cursor:pointer}
+button:disabled{opacity:.4;cursor:default}
+:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+.band{padding-block:clamp(24px,4vw,56px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1240px;margin:0 auto}
+header.band{background:var(--wall);color:#fff;padding-bottom:0}
+header h1{font-size:clamp(34px,5vw,52px)}
+header p{color:#d9c9e2;margin:10px 0 0;max-width:62ch}
+nav{display:flex;gap:6px;margin-top:22px;flex-wrap:wrap}
+nav a{color:#fff;text-decoration:none;padding:12px 18px;border-radius:12px 12px 0 0;background:var(--wall2);min-height:44px;display:inline-flex;align-items:center}
+nav a[aria-current=page]{background:var(--bg);color:var(--ink);font-weight:700}
+main{min-height:60vh}
+section[hidden]{display:none}
+.corridor{background:var(--wall);background-image:linear-gradient(var(--wall) 0 78%,var(--floor) 78% 100%);border-radius:18px;padding:22px 16px 14px;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:14px 12px}
+@media(min-width:900px){.corridor{grid-template-columns:repeat(10,minmax(0,1fr));background-image:linear-gradient(var(--wall) 0 80%,var(--floor) 80% 100%)}}
+.door{border:0;background:none;padding:0;display:flex;flex-direction:column;align-items:center;gap:6px;color:#fff;min-height:44px}
+.door .leaf{position:relative;width:100%;max-width:92px;aspect-ratio:3/5;border-radius:40px 40px 4px 4px;background:var(--c);box-shadow:inset -10px 0 0 rgba(0,0,0,.18),inset 0 0 0 5px rgba(255,255,255,.12),0 8px 0 -2px rgba(0,0,0,.35);transition:transform .15s}
+.door .leaf::before{content:"";position:absolute;inset:18% 18% 50%;border-radius:30px 30px 3px 3px;border:2px solid rgba(255,255,255,.25)}
+.door .leaf::after{content:"";position:absolute;right:14%;top:56%;width:9px;height:9px;border-radius:50%;background:#ffd77a;box-shadow:0 1px 0 rgba(0,0,0,.4)}
+.door .no{position:absolute;left:50%;top:62%;transform:translateX(-50%);background:#fff;color:#2a1836;border-radius:6px;font:16px Jua,sans-serif;padding:0 7px}
+.door .nm{font-size:13px;text-align:center;line-height:1.25;color:#f4e8fa}
+.door[aria-pressed=true] .leaf{transform:translateY(-6px);box-shadow:inset -10px 0 0 rgba(0,0,0,.18),inset 0 0 0 5px #fff,0 0 0 3px var(--accent)}
+.door[aria-pressed=true] .nm{color:#fff;font-weight:700}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+.roomhead{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:12px;margin:28px 0 16px}
+.roomhead h2{font-size:clamp(28px,4vw,40px)}
+.roomhead p{margin:6px 0 0;color:var(--mute)}
+.btn{border:2px solid var(--ink);background:transparent;border-radius:10px;padding:8px 14px;min-height:44px}
+.btn.pri{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:700}
+.btn.ghost{border-color:var(--line)}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+ol.path{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:0 28px;counter-reset:l}
+ol.path li{position:relative;display:grid;grid-template-columns:52px minmax(0,1fr);gap:12px;padding:10px 0 14px;border-bottom:1px solid var(--line)}
+ol.path .k{width:44px;height:44px;border-radius:50%;background:var(--rc,var(--wall));color:#fff;display:grid;place-items:center;font:20px Jua,sans-serif}
+ol.path .g{font-size:13px;color:var(--mute)}
+ol.path b{font-weight:700;font-size:17px}
+ol.path input{width:100%;border:1px solid var(--line);border-radius:8px;padding:8px 10px;background:var(--card)}
+.hint{font-size:13px;color:var(--mute)}
+.tools{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-bottom:16px}
+.tools input[type=search]{flex:1 1 220px;border:2px solid var(--line);border-radius:10px;padding:10px 12px;background:var(--card);min-height:44px}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:14px;color:var(--mute)}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-1px;margin-right:5px}
+.decade{margin-top:18px}
+.decade h3{font-size:22px;margin-bottom:8px;color:var(--mute)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(124px,1fr));gap:8px}
+.cell{text-align:left;border:1px solid var(--line);background:var(--card);border-radius:12px;padding:8px 10px 10px;min-height:76px;display:flex;flex-direction:column;gap:2px}
+.cell .n{font:24px/1 Jua,sans-serif;color:var(--wall2)}
+:root[data-theme=dark] .cell .n{color:#cdb4dd}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .cell .n{color:#cdb4dd}}
+.cell .w{font-weight:700;line-height:1.25}
+.cell .r{font-size:13px;color:var(--mute);line-height:1.3}
+.cell.mem{border-color:var(--accent);box-shadow:inset 4px 0 0 var(--accent)}
+.cell.mean{box-shadow:inset 4px 0 0 #6a8cff}
+.cell.edited .n::after{content:" 수정됨";font:12px "Noto Sans KR",sans-serif;color:var(--accent)}
+dialog{border:0;border-radius:16px;padding:22px;width:min(440px,92vw);background:var(--bg);color:var(--ink);box-shadow:0 20px 60px rgba(0,0,0,.4)}
+dialog::backdrop{background:rgba(20,10,28,.55)}
+dialog label{display:block;font-size:14px;color:var(--mute);margin-top:12px}
+dialog input,dialog select,textarea{width:100%;border:2px solid var(--line);border-radius:10px;padding:10px;background:var(--card);margin-top:4px}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:20px}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px}
+.panel h2{font-size:28px;margin-bottom:6px}
+.flash{display:grid;place-items:center;text-align:center;background:var(--wall);color:#fff;border-radius:14px;min-height:200px;margin:14px 0;padding:16px}
+.flash .big{font:clamp(56px,10vw,88px)/1 Jua,sans-serif}
+.flash .ans{font-size:22px;font-weight:700;margin-top:10px;color:#ffd1e1;min-height:1.5em}
+.score{font-size:15px;color:var(--mute)}
+.score b{color:var(--accent);font-size:20px}
+.steps{list-style:none;padding:0;margin:14px 0 0;display:grid;gap:8px}
+.steps li{display:grid;grid-template-columns:62px minmax(0,1fr);gap:10px;align-items:center;border-bottom:1px solid var(--line);padding-bottom:8px}
+.steps .p{font:26px Jua,sans-serif;background:var(--accent);color:#fff;border-radius:10px;text-align:center;padding:4px 0}
+.steps.hide .p,.steps.hide .wd{filter:blur(7px)}
+.steps .loc{font-size:13px;color:var(--mute)}
+.res{margin-top:10px;font-weight:700}
+.digits{letter-spacing:.08em;font:22px Jua,sans-serif;overflow-wrap:anywhere}
+footer.band{background:var(--wall);color:#d9c9e2;font-size:14px}
+footer .row{justify-content:space-between}
+footer .btn{color:#fff;border-color:#8c6c9e}
+.note{font-size:13px;color:var(--mute);margin-top:12px}
+</style>
+</head>
+<body>
+<header class="band">
+ <div class="wrap">
+  <h1>나의 기억의 궁전</h1>
+  <p>방 10곳 × 장소 10개 = 자리 100개, 그리고 00부터 99까지 숫자 단어. 두 자리 숫자를 단어로 바꿔 장소 하나에 하나씩 올려 두면 됩니다.</p>
+  <nav id="nav">
+   <a href="#rooms">기억의 방</a>
+   <a href="#numbers">숫자 단어 00–99</a>
+   <a href="#practice">연습</a>
+  </nav>
+ </div>
+</header>
+
+<main>
+ <section id="v-rooms" class="band">
+  <div class="wrap">
+   <div class="corridor" id="doors" role="group" aria-label="방 고르기"></div>
+   <div class="roomhead">
+    <div><h2 id="rTitle"></h2><p id="rSub"></p></div>
+    <div class="row">
+     <button class="btn ghost" id="rPrev" aria-label="이전 방">이전 방</button>
+     <button class="btn ghost" id="rNext" aria-label="다음 방">다음 방</button>
+     <button class="btn pri" id="rEdit">장소 고치기</button>
+    </div>
+   </div>
+   <ol class="path" id="loci"></ol>
+   <p class="note">순서는 늘 같은 방향(문에서 시계 방향)으로 걷는다고 생각하세요. 장소는 서로 확실히 다르고, 직접 가 본 곳일수록 잘 남습니다.</p>
+  </div>
+ </section>
+
+ <section id="v-numbers" class="band" hidden>
+  <div class="wrap">
+   <div class="tools">
+    <input type="search" id="q" placeholder="숫자나 단어로 찾기 (예: 25, 연어)" aria-label="숫자 단어 찾기">
+    <div class="legend"><span><i style="background:var(--accent)"></i>우리 추억</span><span><i style="background:#6a8cff"></i>뜻으로 연상</span><span><i style="background:var(--line)"></i>소리로 연상</span></div>
+   </div>
+   <p class="hint">기본 규칙: 숫자를 읽은 소리(영·공, 일, 이, 삼, 사, 오, 육, 칠, 팔, 구)와 비슷한 단어. 01 → 영일 → 용인처럼. 칸을 누르면 단어를 바꿀 수 있어요.</p>
+   <div id="nums"></div>
+  </div>
+ </section>
+
+ <section id="v-practice" class="band" hidden>
+  <div class="wrap cols">
+   <div class="panel">
+    <h2>숫자 카드</h2>
+    <p class="hint">보이는 숫자의 단어를 떠올린 뒤 정답을 보고 스스로 채점하세요.</p>
+    <div class="row">
+     <label for="fDir" class="hint">방향</label>
+     <select id="fDir" class="btn ghost"><option value="nw">숫자 → 단어</option><option value="wn">단어 → 숫자</option><option value="loc">자리 번호 → 장소</option></select>
+    </div>
+    <div class="flash" aria-live="polite"><div><div class="big" id="fQ">25</div><div class="ans" id="fA"></div></div></div>
+    <div class="row">
+     <button class="btn pri" id="fShow">정답 보기</button>
+     <button class="btn" id="fOk" disabled>맞혔어요</button>
+     <button class="btn" id="fNo" disabled>몰랐어요</button>
+    </div>
+    <p class="score" id="fScore"></p>
+   </div>
+
+   <div class="panel">
+    <h2>긴 숫자 외우기</h2>
+    <p class="hint">숫자를 두 자리씩 끊어 방의 장소에 차례로 올려 둡니다. 전화번호나 비밀번호 힌트를 넣어도 되고, 비워 두면 무작위로 만듭니다.</p>
+    <label class="hint" for="mIn">외울 숫자</label>
+    <input id="mIn" inputmode="numeric" placeholder="예: 01012251225" style="width:100%;border:2px solid var(--line);border-radius:10px;padding:10px;background:var(--bg);min-height:44px">
+    <div class="row" style="margin-top:10px">
+     <select id="mLen" class="btn ghost" aria-label="무작위 숫자 길이"><option value="10">무작위 10자리</option><option value="20" selected>무작위 20자리</option><option value="40">무작위 40자리</option></select>
+     <select id="mRoom" class="btn ghost" aria-label="시작할 방"></select>
+     <button class="btn pri" id="mGo">배치하기</button>
+    </div>
+    <p class="digits" id="mDigits"></p>
+    <ol class="steps" id="mSteps"></ol>
+    <div class="row" style="margin-top:12px">
+     <button class="btn" id="mHide">가리고 떠올리기</button>
+    </div>
+    <label class="hint" for="mAns" style="display:block;margin-top:10px">떠올린 숫자를 입력</label>
+    <input id="mAns" inputmode="numeric" style="width:100%;border:2px solid var(--line);border-radius:10px;padding:10px;background:var(--bg);min-height:44px">
+    <div class="row" style="margin-top:10px"><button class="btn pri" id="mCheck">채점</button></div>
+    <p class="res" id="mRes" aria-live="polite"></p>
+   </div>
+  </div>
+ </section>
+</main>
+
+<footer class="band">
+ <div class="wrap row">
+  <span>고친 내용은 이 브라우저에만 저장됩니다. 다른 기기로 옮기려면 복사해 두세요.</span>
+  <div class="row">
+   <button class="btn" id="exp">내 설정 복사</button>
+   <button class="btn" id="imp">붙여넣어 불러오기</button>
+   <button class="btn" id="rst">처음 상태로</button>
+  </div>
+ </div>
+</footer>
+
+<dialog id="dNum">
+ <form method="dialog" id="fNum">
+  <h3 style="font-size:28px" id="dNumT">00</h3>
+  <label for="dW">단어</label><input id="dW" required>
+  <label for="dR">연상 이유</label><input id="dR">
+  <label for="dK">종류</label>
+  <select id="dK"><option value="s">소리로 연상</option><option value="m">뜻으로 연상</option><option value="p">우리 추억</option></select>
+  <div class="row" style="margin-top:16px;justify-content:flex-end">
+   <button class="btn ghost" value="reset" id="dReset">기본값</button>
+   <button class="btn ghost" value="cancel">취소</button>
+   <button class="btn pri" value="ok">저장</button>
+  </div>
+ </form>
+</dialog>
+
+<dialog id="dIO">
+ <form method="dialog">
+  <h3 style="font-size:26px" id="dIOT">내 설정</h3>
+  <textarea id="ioTxt" rows="8" aria-label="설정 JSON"></textarea>
+  <p class="hint" id="ioMsg"></p>
+  <div class="row" style="justify-content:flex-end">
+   <button class="btn ghost" value="cancel">닫기</button>
+   <button class="btn pri" value="ok" id="ioOk">적용</button>
+  </div>
+ </form>
+</dialog>
+
+<script>
+{
+const DEF_ROOMS=[
+ {n:"우리 집",c:"#d9644a",d:"매일 보는 곳이라 가장 단단한 첫 번째 방",l:["현관문","신발장","거실 소파","TV","식탁","냉장고","가스레인지","욕실 거울","침대","책상"]},
+ {n:"사무실",c:"#4a7fd9",d:"출근해서 내 자리까지, 그리고 회의실과 탕비실",l:["출입 게이트","엘리베이터","내 자리 모니터","키보드","복합기","팀장님 결재판","회의실 화이트보드","탕비실 커피머신","서류 캐비닛","민원 창구"]},
+ {n:"우체국",c:"#e2a11b",d:"탐정 게임 속 박제비가 일하던 곳",l:["자동문","번호표 발권기","접수 창구","소포 저울","포장대 테이프","빨간 우체통","사서함","소포 선반","배달 오토바이","직원 휴게실"]},
+ {n:"도서관",c:"#7b5a3c",d:"〈도서를 훔친 범인을 찾아라〉의 무대",l:["입구 경보기","출입 대장","대출 데스크","반납함","동화책 코너","뒤섞인 서가","전등 스위치","비 오는 창가","열람석","사서 사무실"]},
+ {n:"학교",c:"#3f9b8f",d:"왕교감과 최 학생이 있던 학교",l:["교문","운동장 구령대","현관 신발장","교무실 교감 자리","복도 게시판","교실 교탁","과학실","급식실","체육관","옥상"]},
+ {n:"스시미라이",c:"#e8572f",d:"일기 속 그날: 하얀 옷, 연어, 사과샐러드롤",l:["입구 간판","대기 의자","회전 레일","쌓인 접시 탑","간장과 와사비","연어 초밥","사과샐러드롤","녹차 꼭지","셰프 주방","계산대"]},
+ {n:"용인 에버랜드",c:"#c44fa0",d:"01 = 용인에서 이어지는 방",l:["정문 매표소","글로벌페어 거리","회전목마","판다월드","사파리월드","아마존익스프레스","T익스프레스","장미원","퍼레이드 길","기념품 가게"]},
+ {n:"야구장",c:"#2f8f4e",d:"숫자야구를 진짜 야구장으로",l:["매표소","치킨 매점","응원석","전광판","덕아웃","홈플레이트","1루","2루","3루","마운드"]},
+ {n:"동물원",c:"#9a7b2a",d:"열두칸 장기의 동물 친구들",l:["입구 아치","병아리 체험장","기린 우리","코끼리 우리","호랑이 숲","홍학 연못","펭귄관","하마 수영장","원숭이 놀이터","포토존"]},
+ {n:"크리스마스 광장",c:"#c9303b",d:"암호 1225, 둘이 걷는 연말 거리",l:["불빛 아치","대형 트리","캐롤 버스킹","군밤 노점","산타 우체통","아이스링크","선물 가게","하트 조형물","붕어빵 트럭","카페 창가"]}
+];
+const N=`공공도서관|공공 → 공공도서관, 탐정 게임의 무대|p
+용인|영일 → 용인 (직접 정한 기준 단어)|p
+공깃돌|공이 → 공기|s
+캠코더 영상|영삼 → 영상|s
+공사장 포크레인|공사|s
+공원 벤치|공오 → 공원|s
+공룡|공육 → 공룡|s
+공차 버블티|공칠 → 공차|s
+곰 발바닥|공팔 → 곰발|s
+공구 망치|공구|s
+인공위성|일공 → 인공|s
+빼빼로|11월 11일 빼빼로데이|p
+열두칸 장기|12칸 장기판, 같이 두던 게임|p
+인삼|일삼 → 인삼|s
+꾸벅 인사|일사 → 인사|s
+보름달|음력 15일 = 보름|m
+비행기 이륙|일육 → 이륙|s
+해돋이 일출|일칠 → 일출|s
+이발소 가위|일팔 → 이발|s
+야구공|일구(一球), 둘이 하던 숫자야구|p
+실험실 플라스크|이공 → 이공계|s
+블랙잭 카드|카드 합 21|m
+율곡 이이|이이, 오천 원권 얼굴|s
+조던 농구공|조던 등번호 23|m
+이삿짐 트럭|이사|s
+크리스마스|12월 25일, 탐정 게임 암호 1225|p
+이육사 청포도|이육사|s
+이층침대|이칠 → 이층|s
+이빨|이팔 → 이빨|s
+이구아나|이구|s
+삼겹살|삼공 → 삼겹|s
+태극기|삼일절|s
+샴고양이|삼이 → 샴이|s
+제야의 종|새해 33번 타종|m
+산사 절|삼사 → 산사|s
+산호|삼오 → 산호|s
+삼육우유|삼육|s
+삼치구이|삼칠 → 삼치|s
+38선 철조망|삼팔선|s
+삼국지 관우|삼구 → 삼국|s
+뱃사공|사공|s
+사이렌|사일 → 사이렌, 도서관 도난 경보|p
+사이다|사이|s
+사슴|사삼 → 사슴|s
+사자|사사 → 사자|s
+사오정|사오|s
+동물원 사육사|사육|s
+새치 뽑기|사칠 → 새치|s
+사발면|사팔 → 사발|s
+사막 모래언덕|사구(沙丘)|s
+손오공|오공|s
+올리브오일|오일|s
+오이|오이|s
+오삼불고기|오삼|s
+오사카 성|오사 → 오사카|s
+어린이날 선물|5월 5일|m
+오륙도|오륙|s
+옻닭|오칠 → 옻칠|s
+오팔 보석|오팔|s
+아기돼지|오구오구, 창밖 보던 돼지 그림|p
+육군 군인|육공 → 육군|s
+유리컵|육일 → 유리|s
+윷놀이|육이 → 윷이|s
+63빌딩|육삼|s
+육상 트랙|육사 → 육상, 울며 달리던 최 학생|p
+요요|육오 → 요요|s
+정육점|肉肉, 고기 고기|m
+유채꽃|육칠 → 유채|s
+육포|육팔 → 육포|s
+육교|육구 → 육교|s
+일곱 공주|칠공 → 칠공주, 동화책 코너|s
+칠리소스|칠일 → 칠리|s
+치어리더|칠이 → 치어|s
+북두칠성|칠삼 → 칠성|s
+칫솔|칠사 → 칫솔|s
+치와와|칠오 → 치와|s
+체육관 뜀틀|칠육 → 체육|s
+견우와 직녀|7월 7일 칠석|m
+칠판|칠팔 → 칠판|s
+친구|칠구 → 친구|s
+팔공산 갓바위|팔공|s
+서류 파일|팔일 → 파일|s
+애플파이|팔이 → 파이|s
+파스|팔삼 → 파스|s
+팔씨름|팔사 → 팔씨|s
+팔로우 하트|팔오 → 팔로|s
+키재기 발육|팔육 → 발육|s
+동지 팥죽|팔칠 → 팥죽|s
+호돌이|88 서울올림픽|m
+말발굽|팔구 → 발굽|s
+연탄|구공탄|s
+귤|구일 → 귤|s
+생선구이|구이|s
+구슬|구삼 → 구슬|s
+구스다운 패딩|구사 → 구스|s
+군고구마|구오 → 구워|s
+말구유 아기 예수|구육 → 구유|s
+구찌 가방|구칠 → 구찌|s
+쿠팡 택배 상자|구팔 → 쿠팡|s
+비둘기|구구 울음소리|s`.split("\n").map(s=>{const[w,r,k]=s.split("|");return{w,r,k}});
+const KEY="memory-palace-v1",$=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";"),pad=i=>String(i).padStart(2,"0");
+let saved={nums:{},rooms:{}};
+try{const s=JSON.parse(localStorage.getItem(KEY)||"null");if(s&&typeof s==="object")saved={nums:s.nums||{},rooms:s.rooms||{}}}catch(e){}
+const persist=()=>{try{localStorage.setItem(KEY,JSON.stringify(saved))}catch(e){}};
+const num=i=>({...N[i],...(saved.nums[i]||{})});
+const room=i=>{const d=DEF_ROOMS[i],s=saved.rooms[i]||{};return{...d,n:s.n||d.n,l:d.l.map((x,j)=>(s.l&&s.l[j])||x)}};
+const st={tab:"rooms",room:0,edit:false};
+
+/* nav */
+function show(){
+ const t=["rooms","numbers","practice"].includes(location.hash.slice(1))?location.hash.slice(1):"rooms";st.tab=t;
+ for(const x of["rooms","numbers","practice"])$("v-"+x).hidden=x!==t;
+ document.querySelectorAll("#nav a").forEach(a=>{if(a.hash==="#"+t)a.setAttribute("aria-current","page");else a.removeAttribute("aria-current")});
+}
+addEventListener("hashchange",show);
+
+/* rooms */
+function drawDoors(){
+ $("doors").innerHTML=DEF_ROOMS.map((_,i)=>{const r=room(i);return`<button class="door" data-r="${i}" aria-pressed="${i===st.room}" style="--c:${r.c}"><span class="leaf"><span class="no">${i+1}</span></span><span class="nm">${esc(r.n)}</span></button>`}).join("");
+}
+function drawRoom(){
+ const r=room(st.room),b=st.room*10;
+ $("rTitle").textContent=`${st.room+1}번 방 · ${r.n}`;
+ $("rSub").textContent=`${r.d} · 자리 ${b+1}–${b+10}`;
+ $("rEdit").textContent=st.edit?"다 고쳤어요":"장소 고치기";
+ $("loci").style.setProperty("--rc",r.c);
+ $("loci").innerHTML=(st.edit?`<li><span class="k">방</span><div><span class="g">방 이름</span><input id="rn" value="${esc(r.n)}" aria-label="방 이름"></div></li>`:"")+
+ r.l.map((x,j)=>`<li><span class="k">${j+1}</span><div><span class="g">자리 ${b+j+1}</span><br>${st.edit?`<input id="lc${j}" data-j="${j}" value="${esc(x)}" aria-label="${j+1}번 장소">`:`<b>${esc(x)}</b>`}</div></li>`).join("");
+}
+$("doors").addEventListener("click",e=>{const d=e.target.closest(".door");if(!d)return;st.room=+d.dataset.r;st.edit=false;drawDoors();drawRoom()});
+$("rPrev").onclick=()=>{st.room=(st.room+9)%10;st.edit=false;drawDoors();drawRoom()};
+$("rNext").onclick=()=>{st.room=(st.room+1)%10;st.edit=false;drawDoors();drawRoom()};
+$("rEdit").onclick=()=>{st.edit=!st.edit;drawRoom();if(st.edit)$("lc0").focus()};
+$("loci").addEventListener("input",e=>{
+ const s=saved.rooms[st.room]||(saved.rooms[st.room]={});
+ if(e.target.id==="rn"){s.n=e.target.value.trim();drawDoors();$("rTitle").textContent=`${st.room+1}번 방 · ${s.n||DEF_ROOMS[st.room].n}`}
+ else if(e.target.dataset.j){s.l=s.l||[];s.l[+e.target.dataset.j]=e.target.value.trim()}
+ persist();fillRoomSel();
+});
+
+/* numbers */
+function drawNums(){
+ const q=$("q").value.trim().toLowerCase();let h="";
+ for(let d=0;d<10;d++){
+  const cells=[];
+  for(let i=d*10;i<d*10+10;i++){const x=num(i),hit=!q||pad(i).includes(q)||x.w.toLowerCase().includes(q)||x.r.toLowerCase().includes(q);if(hit)cells.push(`<button class="cell ${x.k==="p"?"mem":x.k==="m"?"mean":""} ${saved.nums[i]?"edited":""}" data-i="${i}"><span class="n">${pad(i)}</span><span class="w">${esc(x.w)}</span><span class="r">${esc(x.r)}</span></button>`)}
+  if(cells.length)h+=`<div class="decade"><h3>${d}0번대</h3><div class="grid">${cells.join("")}</div></div>`;
+ }
+ $("nums").innerHTML=h||`<p class="hint">찾는 단어가 없어요.</p>`;
+}
+$("q").addEventListener("input",drawNums);
+let cur=0;
+$("nums").addEventListener("click",e=>{const c=e.target.closest(".cell");if(!c)return;cur=+c.dataset.i;const x=num(cur);$("dNumT").textContent=pad(cur);$("dW").value=x.w;$("dR").value=x.r;$("dK").value=x.k;$("dNum").showModal()});
+$("dNum").addEventListener("close",()=>{
+ const v=$("dNum").returnValue;
+ if(v==="ok"&&$("dW").value.trim()){saved.nums[cur]={w:$("dW").value.trim(),r:$("dR").value.trim(),k:$("dK").value};const d=N[cur],s=saved.nums[cur];if(s.w===d.w&&s.r===d.r&&s.k===d.k)delete saved.nums[cur]}
+ else if(v==="reset")delete saved.nums[cur];
+ persist();drawNums();
+});
+
+/* flash cards */
+let fq=0,ok=0,no=0;
+function nextCard(){
+ const m=$("fDir").value;fq=Math.floor(Math.random()*(m==="loc"?100:100));
+ if(m==="nw")$("fQ").textContent=pad(fq);
+ else if(m==="wn")$("fQ").textContent=num(fq).w;
+ else{const r=Math.floor(fq/10),j=fq%10;$("fQ").textContent=`${r+1}번 방 ${j+1}`}
+ $("fQ").style.fontSize=m==="nw"?"":"clamp(32px,6vw,48px)";
+ $("fA").textContent="";$("fOk").disabled=$("fNo").disabled=true;$("fShow").disabled=false;
+}
+$("fShow").onclick=()=>{const m=$("fDir").value,x=num(fq);$("fA").textContent=m==="nw"?`${x.w} · ${x.r}`:m==="wn"?`${pad(fq)} · ${x.r}`:`${room(Math.floor(fq/10)).n} · ${room(Math.floor(fq/10)).l[fq%10]}`;$("fOk").disabled=$("fNo").disabled=false;$("fShow").disabled=true;$("fOk").focus()};
+const score=()=>{$("fScore").innerHTML=`맞힘 <b>${ok}</b> · 모름 <b>${no}</b>${ok+no?` · 정답률 ${Math.round(ok/(ok+no)*100)}%`:""}`};
+$("fOk").onclick=()=>{ok++;score();nextCard();$("fShow").focus()};
+$("fNo").onclick=()=>{no++;score();nextCard();$("fShow").focus()};
+$("fDir").onchange=nextCard;
+
+/* long number */
+function fillRoomSel(){const v=$("mRoom").value;$("mRoom").innerHTML=DEF_ROOMS.map((_,i)=>`<option value="${i}">${i+1}번 방 ${esc(room(i).n)}에서 시작</option>`).join("");$("mRoom").value=v||"0"}
+let mem="";
+function place(){
+ let d=$("mIn").value.replace(/\D/g,"");
+ if(!d){d="";const n=+$("mLen").value;for(let i=0;i<n;i++)d+=Math.floor(Math.random()*10)}
+ if(d.length%2)d+="0";
+ mem=d;const start=+$("mRoom").value*10,pairs=d.match(/../g);
+ $("mDigits").textContent=pairs.join(" ");
+ $("mSteps").classList.remove("hide");$("mHide").textContent="가리고 떠올리기";
+ $("mSteps").innerHTML=pairs.map((p,k)=>{const g=(start+k)%100,r=room(Math.floor(g/10)),loc=r.l[g%10],w=num(+p).w;return`<li><span class="p">${p}</span><div><span class="loc">${esc(r.n)} ${g%10+1}번 · ${esc(loc)}</span><br><span class="wd"><b>${esc(loc)}</b>에 <b>${esc(w)}</b>이(가) 있다</span></div></li>`}).join("");
+ $("mAns").value="";$("mRes").textContent="";
+}
+$("mGo").onclick=place;
+$("mHide").onclick=()=>{const h=$("mSteps").classList.toggle("hide");$("mDigits").style.visibility=h?"hidden":"";$("mHide").textContent=h?"다시 보기":"가리고 떠올리기";if(h)$("mAns").focus()};
+$("mCheck").onclick=()=>{const a=$("mAns").value.replace(/\D/g,"");if(!mem)return;let c=0;for(let i=0;i<mem.length;i++)if(a[i]===mem[i])c++;$("mRes").textContent=`${mem.length}자리 중 ${c}자리 맞힘`+(c===mem.length?". 완벽해요.":`. 정답: ${mem.match(/../g).join(" ")}`)};
+
+/* import / export */
+let io="";
+$("exp").onclick=async()=>{io="exp";$("dIOT").textContent="내 설정";$("ioTxt").value=JSON.stringify(saved);$("ioOk").hidden=true;$("ioMsg").textContent="";try{await navigator.clipboard.writeText($("ioTxt").value);$("ioMsg").textContent="복사했어요. 다른 기기에서 ‘붙여넣어 불러오기’로 넣으면 됩니다."}catch(e){$("ioMsg").textContent="위 글을 직접 선택해 복사하세요."}$("dIO").showModal()};
+$("imp").onclick=()=>{io="imp";$("dIOT").textContent="설정 불러오기";$("ioTxt").value="";$("ioOk").hidden=false;$("ioMsg").textContent="복사해 둔 설정을 붙여넣고 적용을 누르세요.";$("dIO").showModal()};
+$("dIO").addEventListener("close",()=>{if(io!=="imp"||$("dIO").returnValue!=="ok")return;try{const s=JSON.parse($("ioTxt").value);saved={nums:s.nums||{},rooms:s.rooms||{}};persist();all()}catch(e){}});
+$("rst").onclick=()=>{io="rst";$("dIOT").textContent="처음 상태로 되돌릴까요?";$("ioTxt").value=JSON.stringify(saved);$("ioOk").hidden=false;$("ioMsg").textContent="고친 단어와 장소가 모두 기본값으로 돌아갑니다. 혹시 몰라 위에 지금 설정을 남겨 두었어요.";$("dIO").showModal()};
+$("dIO").addEventListener("close",()=>{if(io==="rst"&&$("dIO").returnValue==="ok"){saved={nums:{},rooms:{}};persist();all()}});
+
+addEventListener("claude:export",e=>{const rows=[];for(let i=0;i<100;i++){const x=num(i),r=room(Math.floor(i/10));rows.push({"숫자":pad(i),"단어":x.w,"연상":x.r,"자리":String(i+1),"방":r.n,"장소":r.l[i%10]})}e.detail.setRows("#nums",rows)});
+
+function all(){drawDoors();drawRoom();drawNums();fillRoomSel();score()}
+function start(d){
+ if(d&&typeof d.room==="number")st.room=d.room;
+ show();all();nextCard();place();
+ window.claude?.hot?.snapshot?.(()=>({room:st.room}));
+}
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+}
+</script>
+</body>
+</html>
