@@ -55,6 +55,9 @@ canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:manipulatio
 .card{position:relative;padding:5px 1px;text-align:center;font-size:12px;min-height:58px;overflow:hidden;white-space:nowrap}
 .card em{font-style:normal;font-size:22px;display:block;line-height:1.25}
 .card u{position:absolute;right:3px;top:2px;text-decoration:none;background:#7e5fd0;border-radius:7px;padding:0 5px;font-size:11px;font-weight:800}
+.card sub{font-size:.55em;margin-left:-5px;vertical-align:-3px}
+.deck{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin:8px 0}.deck .card{background:var(--bg)}
+#unitInfo{min-height:42px}
 .card.on{border-color:var(--gold);box-shadow:0 0 0 2px var(--gold)}
 .card.poor{opacity:.5}
 #orders button{padding:9px 1px;font-size:13px;min-height:42px;white-space:nowrap}
@@ -100,16 +103,28 @@ canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:manipulatio
 <script>
 'use strict';
 /* ===================== 데이터 ===================== */
+// e: 동물, w: 역할을 알려 주는 작은 표시, at: 해금 스테이지(0이면 처음부터)
 const UNITS={
-  inf:{n:'보병',e:'🗡️',cost:2,hp:100,atk:14,cd:1,range:60,sp:55,d:'값싸게 전선을 지킴. 기병에게 강함'},
-  arc:{n:'궁수',e:'🏹',cost:3,hp:65,atk:16,cd:1.2,range:220,sp:48,d:'원거리 공격. 비행병에게 강함'},
-  shd:{n:'방패병',e:'🛡️',cost:3,hp:240,atk:9,cd:1.2,range:60,sp:42,d:'원거리 피해를 절반만 받음'},
-  cav:{n:'기병',e:'🐎',cost:4,hp:135,atk:22,cd:1,range:60,sp:105,d:'첫 공격 2배. 궁수·공성병에게 강함'},
-  fly:{n:'비행병',e:'🦅',cost:4,hp:95,atk:18,cd:1,range:70,sp:75,d:'보병·방패병·기병을 넘어 전진'},
-  sie:{n:'공성병',e:'💣',cost:6,hp:120,atk:28,cd:2.5,range:260,sp:30,d:'범위 공격. 기지에 3배 피해'}
+  inf:{n:'보병',e:'🐕',w:'🗡️',at:0,cost:2,hp:100,atk:14,cd:1,range:60,sp:55,d:'값싸게 전선을 지킴. 기병에게 강함'},
+  arc:{n:'궁수',e:'🐇',w:'🏹',at:0,cost:3,hp:65,atk:16,cd:1.2,range:220,sp:48,d:'원거리 공격. 공중 유닛에게 강함'},
+  shd:{n:'방패병',e:'🐢',w:'🛡️',at:1,cost:3,hp:240,atk:9,cd:1.2,range:60,sp:42,d:'원거리 피해를 절반만 받음'},
+  bom:{n:'자폭병',e:'🦔',w:'🧨',at:1,cost:3,hp:120,atk:95,cd:.4,range:45,sp:80,d:'적에게 닿으면 터져 넓은 피해와 밀치기. 도착 전에 잡히면 헛수고'},
+  cav:{n:'기병',e:'🐗',w:'⚡',at:2,cost:4,hp:135,atk:22,cd:1,range:60,sp:105,d:'첫 공격 2배. 궁수·공성병 같은 뒷줄에 강함'},
+  spr:{n:'창병',e:'🦌',w:'🔱',at:2,cost:4,hp:175,atk:19,cd:1.3,range:105,sp:46,d:'긴 창으로 여러 적을 찌르고 밀쳐냄. 기병에게 강함'},
+  med:{n:'의무병',e:'🐑',w:'💚',at:3,cost:4,hp:100,atk:16,cd:1.3,range:150,sp:50,d:'공격하지 않고 다친 아군 셋을 치료'},
+  fly:{n:'비행병',e:'🦉',w:'🪶',at:4,cost:4,hp:95,atk:18,cd:1,range:70,sp:75,d:'앞줄을 넘어가 뒷줄과 기지를 공격'},
+  thf:{n:'도적',e:'🦝',w:'💰',at:4,cost:3,hp:85,atk:9,cd:1.1,range:160,sp:70,d:'공격할 때마다 마나 0.4 획득'},
+  ele:{n:'거수',e:'🐘',w:'💪',at:5,cost:8,hp:580,atk:30,cd:1.7,range:75,sp:28,d:'여러 적을 짓밟음. 밀려나지 않는 최강의 앞줄'},
+  sie:{n:'공성병',e:'🦡',w:'💣',at:6,cost:6,hp:120,atk:28,cd:2.5,range:260,sp:30,d:'범위 공격. 기지에 3배 피해. 공중은 못 맞힘'},
+  sli:{n:'투석수',e:'🐿️',w:'🌰',at:6,cost:5,hp:75,atk:17,cd:1.6,range:240,sp:44,d:'다른 줄의 적까지 맞힘. 공중도 공격 가능'},
+  hex:{n:'주술사',e:'🐸',w:'🔮',at:7,cost:5,hp:90,atk:9,cd:1.6,range:210,sp:44,d:'저주를 걸어 적의 공격은 절반, 받는 피해는 30% 증가'},
+  bat:{n:'폭격수',e:'🦇',w:'💥',at:8,cost:5,hp:80,atk:22,cd:1.5,range:45,sp:52,d:'하늘에서 지상에 폭탄 투하. 공중 유닛은 공격 못 함'},
+  bee:{n:'벌치기',e:'🐻‍❄️',w:'🍯',at:9,cost:6,hp:130,atk:0,cd:4.5,range:230,sp:36,d:'벌을 계속 불러냄. 벌은 12초 뒤 사라짐'},
+  mini:{n:'벌',e:'🐝',w:'',cost:1,hp:32,atk:9,cd:.8,range:50,sp:85}
 };
-const ORDER=['inf','arc','shd','cav','fly','sie'];
-const UNLOCK={inf:0,arc:0,shd:1,cav:2,fly:4,sie:6}; // 해당 스테이지를 깨면 해금
+const ORDER=Object.keys(UNITS).filter(t=>t!=='mini');
+const DECK=6;
+const FLY=new Set(['fly','bat','mini']),RANGED=new Set(['arc','sie','thf','sli','hex']),SPLASH={sie:80,sli:55,spr:60,ele:75,bat:65,bom:95},PUSH={spr:22,ele:28,bom:75};
 const HEROES={
   bear:{n:'무쇠',e:'🐻',role:'수호형',hp:520,atk:24,cd:1,range:60,sp:62,scd:18,skill:'방벽',d:'곁의 아군이 받는 피해 20% 감소. 스킬: 같은 줄 아군 전체에 보호막'},
   wolf:{n:'송곳니',e:'🐺',role:'돌격형',hp:400,atk:32,cd:.9,range:60,sp:82,scd:16,skill:'광폭',d:'아군이 쓰러질 때마다 공격력 5% 증가(최대 60%). 스킬: 5초간 2배로 공격하며 회복'},
@@ -122,21 +137,21 @@ const BOSS={
 const STAGES=[
   {n:'첫 진군',rate:0.8,base:1500,pool:['inf'],par:75},
   {n:'화살 숲',rate:1.05,base:2000,pool:['inf','arc','arc'],par:100},
-  {n:'철벽 고개',rate:1.25,base:2300,pool:['shd','shd','arc'],par:110},
-  {n:'포위된 마을',goal:'survive',time:90,rate:1.8,base:4000,pool:['inf','inf','arc','cav'],keep:80},
-  {n:'언덕 거인',goal:'boss',boss:'ogre',rate:0.9,base:1000,pool:['inf','arc'],nodie:1},
-  {n:'안개 늪',rule:'fog',rate:1.5,base:2600,pool:['inf','cav','arc','shd'],par:120},
-  {n:'말발굽 평원',rate:1.7,base:2800,pool:['cav','cav','inf','arc'],nodie:1},
-  {n:'검은 하늘',rule:'night',rate:1.7,base:2800,pool:['fly','fly','shd','arc'],par:130},
-  {n:'메마른 길',rule:'dry',rate:1.25,base:2600,pool:['inf','shd','cav','sie'],keep:80},
-  {n:'잿빛 용',goal:'boss',boss:'drag',rate:1,base:1500,pool:['inf','arc','shd','cav','fly'],nodie:1}
+  {n:'철벽 고개',rate:1.1,base:2300,pool:['shd','shd','arc','bom'],par:130},
+  {n:'포위된 마을',goal:'survive',time:90,rate:1.8,base:4000,pool:['inf','inf','bom','cav'],keep:80},
+  {n:'언덕 거인',goal:'boss',boss:'ogre',rate:0.95,base:1000,pool:['inf','arc','spr'],nodie:1},
+  {n:'안개 늪',rule:'fog',rate:1.35,base:2600,pool:['spr','cav','arc','shd','bom'],par:120},
+  {n:'말발굽 평원',rate:1.5,base:2800,pool:['cav','cav','inf','thf','spr'],nodie:1},
+  {n:'검은 하늘',rule:'night',rate:1.8,base:3000,pool:['fly','bat','shd','arc','fly'],par:130},
+  {n:'메마른 길',rule:'dry',rate:1.1,base:2600,pool:['inf','shd','med','cav','sie'],keep:80},
+  {n:'잿빛 용',goal:'boss',boss:'drag',rate:0.82,base:1500,pool:['inf','arc','shd','cav','fly','hex','ele'],nodie:1}
 ];
 const RULES={fog:'안개: 아군 근처가 아니면 적진 쪽 적이 보이지 않음',night:'야습: 적의 소환 예고가 없음',dry:'메마른 땅: 마나 수입 40% 감소, 적 처치 시 마나 1 획득'};
 const PERKS={
   twin:['쌍둥이 보병','보병이 둘씩 나옴. 대신 보병 체력 -30%'],
   boom:['마지막 불꽃','쓰러진 아군이 폭발해 주변 적에게 피해 35'],
   cheap:['긴급 징집','모든 소환 비용 -1. 대신 새 유닛 체력 -20%'],
-  range:['긴 활시위','궁수와 공성병의 사거리 +30%'],
+  range:['긴 활시위','궁수·공성병·투석수의 사거리 +30%'],
   drain:['굶주린 칼날','아군이 준 피해의 20%만큼 회복'],
   mend:['성벽 보수','기지 체력을 즉시 35% 회복'],
   mana:['마나 샘','마나 수입 +25%'],
@@ -161,11 +176,11 @@ function mult(lv){return 1+.12*(lv||0)}
 function addUnit(S,side,type,lane,x){
   const isB=type in BOSS,b=type==='hero'?HEROES[S.heroKey]:isB?BOSS[type]:UNITS[type];
   const m=side===0?mult(S.lv[type]):1+S.idx*.02;
-  const u={id:++uid,side,type,lane,x:x??(side?LEN-20:20),hp:b.hp*m,atk:b.atk*m,cd:.3,every:b.cd,range:b.range,sp:b.sp,shield:0,stun:0,first:type==='cav',rage:0,boss:isB,ranged:b.range>=200,emoji:b.e,hit:0};
+  const u={id:++uid,side,type,lane,x:x??(side?LEN-20:20),hp:b.hp*m,atk:b.atk*m,cd:.3,every:b.cd,range:b.range,sp:b.sp,shield:0,stun:0,first:type==='cav',rage:0,boss:isB,ranged:RANGED.has(type)||((isB||type==='hero')&&b.range>=200),emoji:b.e,badge:b.w,curse:0,life:type==='mini'?12:0,hit:0};
   if(side===0&&type!=='hero'){
     if(S.perks.cheap)u.hp*=.8;
     if(S.perks.twin&&type==='inf')u.hp*=.7;
-    if(S.perks.range&&(type==='arc'||type==='sie'))u.range*=1.3;
+    if(S.perks.range&&['arc','sie','sli'].includes(type))u.range*=1.3;
   }
   u.max=u.hp; S.units.push(u); return u;
 }
@@ -196,22 +211,28 @@ function perkChoices(S){
   for(let i=pool.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[pool[i],pool[j]]=[pool[j],pool[i]]}
   return pool.slice(0,3);
 }
-const GROUND=['inf','shd','cav'];
+const FRONT=['inf','shd','cav','spr','ele'];
 function canHit(a,b){
-  if(b.type==='fly')return a.type==='arc'||a.type==='fly'||a.type==='hero'||a.boss;
-  if(a.type==='fly')return !GROUND.includes(b.type);
+  if(FLY.has(b.type))return ['arc','fly','mini','thf','sli','hex','hero'].includes(a.type)||a.boss;
+  if(a.type==='fly')return !FRONT.includes(b.type);
   return true;
 }
 function bonus(a,b){
   const A=a.type,B=b.type;
-  if(A==='inf'&&B==='cav')return 1.5;
-  if(A==='arc'&&B==='fly')return 1.6;
-  if(A==='cav'&&(B==='arc'||B==='sie'))return 1.5;
+  if((A==='inf'||A==='spr')&&B==='cav')return 1.5;
+  if(A==='arc'&&FLY.has(B))return 1.6;
+  if(A==='cav'&&['arc','sie','med','sli','hex','bee'].includes(B))return 1.5;
   return 1;
+}
+function push(v,d){
+  if(v.boss||v.type==='ele')return;
+  if(v.type==='shd'||v.type==='hero')d*=.4;
+  v.x=Math.max(10,Math.min(LEN-10,v.x+(v.side?d:-d)));
 }
 function hurt(S,v,dmg,src){
   if(v.dead)return;
   if(v.type==='shd'&&src&&src.ranged)dmg*=.5;
+  if(v.curse>0)dmg*=1.3;
   if(v.side===0){
     if(S.orderT>0&&S.order==='hold')dmg*=.6;
     const h=heroOf(S);
@@ -229,12 +250,13 @@ function die(S,v){
   v.dead=true; S.fx.push({k:'die',lane:v.lane,x:v.x,e:v.emoji,id:v.id,t:.5,m:.5});
   if(v.side===0){
     if(v.type==='hero'){S.heroDead=12;S.heroDeaths++}
-    else S.rage=Math.min(12,S.rage+1);
+    else if(v.type!=='mini')S.rage=Math.min(12,S.rage+1);
     if(S.perks.boom){
       S.fx.push({k:'boom',lane:v.lane,x:v.x,r:110,t:.35,m:.35});
       for(const e of [...S.units])if(e.side===1&&!e.dead&&e.lane===v.lane&&Math.abs(e.x-v.x)<110)hurt(S,e,35);
     }
   }else{
+    if(v.type==='mini')return;
     if(S.st.rule==='dry')S.mana=Math.min(10,S.mana+1);
     if(S.heroKey==='fox')S.skillCd=Math.max(0,S.skillCd-1);
     if(v.boss)S.bossDone=true;
@@ -245,15 +267,33 @@ function hitBase(S,side,d){
   S.hp[side]=Math.max(0,S.hp[side]-d);
 }
 function attack(S,u,t,mul){
-  let d=u.atk*mul;
+  let d=u.atk*mul*(u.curse>0?.5:1);
   if(u.first){d*=u.side===0&&S.perks.cavx?4:2;u.first=false}
-  if(u.ranged)S.fx.push({k:'shot',lane:u.lane,x:u.x,x2:t?t.x:(u.side?0:LEN),side:u.side,t:.16,m:.16});
-  if(!t){hitBase(S,1-u.side,d*(u.type==='sie'?3:1));return}
-  if(u.type==='sie'){
-    S.fx.push({k:'boom',lane:u.lane,x:t.x,r:80,t:.3,m:.3});
-    const cx=t.x;
-    for(const e of [...S.units])if(e.side!==u.side&&!e.dead&&e.lane===u.lane&&e.type!=='fly'&&Math.abs(e.x-cx)<80)hurt(S,e,d,u);
-  }else hurt(S,t,d*bonus(u,t),u);
+  if(u.ranged)S.fx.push({k:'shot',lane:u.lane,lane2:t?t.lane:u.lane,x:u.x,x2:t?t.x:(u.side?0:LEN),side:u.side,t:.16,m:.16});
+  if(u.type==='thf'){if(u.side)S.emana=Math.min(12,S.emana+.4);else S.mana=Math.min(10,S.mana+.4)}
+  if(!t)hitBase(S,1-u.side,d*(u.type==='sie'?3:1));
+  const r=SPLASH[u.type];
+  if(r){
+    const cx=t?t.x:u.x,l=t?t.lane:u.lane;
+    if(u.type!=='spr')S.fx.push({k:'boom',lane:l,x:cx,r,t:.3,m:.3});
+    for(const e of [...S.units])if(e.side!==u.side&&!e.dead&&e.lane===l&&canHit(u,e)&&Math.abs(e.x-cx)<r){hurt(S,e,d*bonus(u,e),u);if(PUSH[u.type]&&!e.dead)push(e,PUSH[u.type])}
+    if(u.type==='bom'&&!u.dead){u.hp=0;die(S,u)}
+  }else if(t){
+    if(u.type==='hex')t.curse=4;
+    hurt(S,t,d*bonus(u,t),u);
+  }
+}
+// 의무병과 벌치기: 직접 싸우지 않고 전열 뒤에서 돕는다
+function support(S,u,dt,sp){
+  let danger=false,ahead=1e9; const dir=u.side?-1:1;
+  for(const e of S.units){if(e.dead||e.lane!==u.lane||e===u)continue;const gap=(e.x-u.x)*dir;
+    if(e.side!==u.side){if(Math.abs(gap)<240)danger=true}else if(gap>0&&e.type!==u.type)ahead=Math.min(ahead,gap)}
+  const far=u.side?u.x<200:u.x>LEN-200;
+  if((!danger||(ahead<1e9&&ahead>140))&&ahead>80&&!far)u.x+=dir*sp*dt;
+  if(u.cd>0)return;
+  if(u.type==='bee'){if(danger||far){u.cd=u.every;addUnit(S,u.side,'mini',u.lane,u.x)}return}
+  const hurtOnes=S.units.filter(a=>!a.dead&&a.side===u.side&&a.lane===u.lane&&a!==u&&a.hp<a.max&&Math.abs(a.x-u.x)<=u.range).sort((a,b)=>a.hp/a.max-b.hp/b.max).slice(0,3);
+  if(hurtOnes.length){u.cd=u.every;for(const a of hurtOnes){a.hp=Math.min(a.max,a.hp+u.atk);S.fx.push({k:'heal',lane:a.lane,x:a.x,t:.5,m:.5})}}
 }
 function enemyThink(S){
   const st=S.st;
@@ -287,7 +327,8 @@ function step(S,dt=DT){
 
   for(const u of S.units){
     if(u.dead)continue;
-    u.hit=Math.max(0,u.hit-dt); u.rage=Math.max(0,u.rage-dt);
+    u.hit=Math.max(0,u.hit-dt); u.rage=Math.max(0,u.rage-dt); u.curse=Math.max(0,u.curse-dt);
+    if(u.life>0){u.life-=dt;if(u.life<=0){u.dead=true;continue}}
     if(u.stun>0){u.stun-=dt;continue}
     if(u.boss&&bossAct(S,u,dt))continue;
     let sp=u.sp,dm=1,dir=u.side?-1:1,free=false;
@@ -308,10 +349,14 @@ function step(S,dt=DT){
     }
     if(free)continue;
     u.cd-=dt*(u.rage>0?2:1);
+    if(u.type==='med'||u.type==='bee'){support(S,u,dt,sp);continue}
     let best=null,bd=1e9;
     for(const e of S.units){
-      if(e.dead||e.side===u.side||e.lane!==u.lane||!canHit(u,e))continue;
-      const d=Math.abs(e.x-u.x); if(d<=u.range&&d<bd){best=e;bd=d}
+      if(e.dead||e.side===u.side||(e.lane!==u.lane&&u.type!=='sli')||!canHit(u,e))continue;
+      const d=Math.abs(e.x-u.x); if(d>u.range)continue;
+      // 투석수는 자기 줄을, 주술사는 저주받지 않은 비싼 적을 먼저 노린다
+      const v=u.type==='hex'?(e.curse>0?1000:0)-(UNITS[e.type]?UNITS[e.type].cost:9)*10:d+(e.lane!==u.lane?500:0);
+      if(v<bd){best=e;bd=v}
     }
     const atBase=u.side?u.x<=Math.max(30,u.range-10):u.x>=LEN-Math.max(30,u.range-10);
     if(best||atBase){if(u.cd<=0){u.cd=u.every;attack(S,u,best,dm)}}
@@ -326,7 +371,7 @@ function step(S,dt=DT){
       if(b){S.fx.push({k:'shot',lane:l,x:side?LEN:0,x2:b.x,side,t:.16,m:.16});hurt(S,b,14)}
     }}
   // 중앙 거점
-  let a=0,b=0; for(const u of S.units)if(!u.dead&&u.lane===1&&u.type!=='fly'&&Math.abs(u.x-500)<80)u.side?b++:a++;
+  let a=0,b=0; for(const u of S.units)if(!u.dead&&u.lane===1&&!FLY.has(u.type)&&Math.abs(u.x-500)<80)u.side?b++:a++;
   if(a&&!b)S.cap=Math.min(1,S.cap+dt/2); else if(b&&!a)S.cap=Math.max(-1,S.cap-dt/2);
   if(S.cap>=1)S.point=1; else if(S.cap<=-1)S.point=-1; else if(S.point*S.cap<0)S.point=0;
   S.units=S.units.filter(u=>!u.dead);
@@ -358,12 +403,14 @@ function starsOf(S){
 
 /* ===================== 저장 ===================== */
 const KEY='stage_war_v1';
-let save={hero:'bear',stars:{},lv:{},best:{},seen:false};
+let save={hero:'bear',stars:{},lv:{},best:{},seen:false,deck:['inf','arc']};
 try{save=Object.assign(save,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){}
 const persist=()=>{try{localStorage.setItem(KEY,JSON.stringify(save))}catch(e){}};
 const count=a=>(a||[]).reduce((x,y)=>x+y,0);
 const cleared=i=>count(save.stars[i])>0;
-const unlocked=t=>UNLOCK[t]===0||cleared(UNLOCK[t]-1);
+const unlocked=t=>UNITS[t].at===0||cleared(UNITS[t].at-1);
+const deckOf=()=>save.deck.filter(t=>UNITS[t]&&unlocked(t)).slice(0,DECK);
+if(save.deck.length<DECK)for(const t of ORDER)if(unlocked(t)&&!save.deck.includes(t)&&save.deck.length<DECK)save.deck.push(t);
 const totalStars=()=>Object.values(save.stars).reduce((n,a)=>n+count(a),0);
 const spent=()=>Object.values(save.lv).reduce((n,l)=>n+l*(l+1)/2,0);
 const starStr=n=>'★'.repeat(n)+'☆'.repeat(3-n);
@@ -385,27 +432,35 @@ let actions={};
 function modal(html,acts){actions=acts||{};$('modal').innerHTML=`<div class="box" role="dialog" aria-modal="true">${html}</div>`;$('modal').hidden=false;const f=$('modal').querySelector('button:not(:disabled)');if(f)f.focus({preventScroll:true})}
 function closeModal(){$('modal').hidden=true;$('modal').innerHTML=''}
 $('modal').onclick=e=>{const b=e.target.closest('[data-a]');if(b&&actions[b.dataset.a])actions[b.dataset.a](b.dataset.v)};
-function openPrep(i){
-  const s=STAGES[i],foes=[...new Set(s.pool)].map(t=>UNITS[t].e+' '+UNITS[t].n).join(', '),got=save.stars[i]||[0,0,0];
-  modal(`<h3>${i+1}. ${s.n}</h3><p class="sub">${s.rule?RULES[s.rule]:'특별한 지형 효과 없음'}</p>
-  <ul><li>${got[0]?'★':'☆'} ${goalText(s)}</li><li>${got[1]?'★':'☆'} 기지 체력 60% 이상으로 승리</li><li>${got[2]?'★':'☆'} ${extraText(s)}</li><li>적 병력: ${foes}</li><li>내 영웅: ${HEROES[save.hero].e} ${HEROES[save.hero].n}</li></ul>
-  <div class="btns"><button data-a="x">뒤로</button><button class="primary" data-a="go">전투 시작</button></div>`,{x:closeModal,go:()=>start(i)});
+function openPrep(i,info){
+  const s=STAGES[i],foes=[...new Set(s.pool)].map(t=>UNITS[t].e+UNITS[t].n).join(' '),got=save.stars[i]||[0,0,0],deck=deckOf();
+  const old=$('modal').querySelector('.box'),top=old?old.scrollTop:0;
+  modal(`<h3>${i+1}. ${s.n}</h3>${s.rule?`<p class="sub">${RULES[s.rule]}</p>`:''}
+  <ul><li>${got[0]?'★':'☆'} ${goalText(s)}</li><li>${got[1]?'★':'☆'} 기지 체력 60% 이상으로 승리</li><li>${got[2]?'★':'☆'} ${extraText(s)}</li><li>적: ${foes}</li></ul>
+  <b>출전 편성 ${deck.length}/${DECK}</b>
+  <div class="deck">${ORDER.map(t=>unlocked(t)?`<button class="card ${deck.includes(t)?'on':''}" data-a="d" data-v="${t}" aria-pressed="${deck.includes(t)}"><u>${UNITS[t].cost}</u><em>${UNITS[t].e}<sub>${UNITS[t].w}</sub></em>${UNITS[t].n}</button>`:`<button class="card" disabled><em>🔒</em>${UNITS[t].at}단계</button>`).join('')}</div>
+  <p class="sub" id="unitInfo">${info||'유닛을 누르면 넣거나 뺍니다.'}</p>
+  <div class="btns"><button data-a="x">뒤로</button><button class="primary" data-a="go" ${deck.length?'':'disabled'}>전투 시작</button></div>`,{x:closeModal,go:()=>start(i),d:t=>{
+    const d=deckOf();let msg=`<b>${UNITS[t].n}</b> · ${UNITS[t].d}`;
+    if(d.includes(t))d.splice(d.indexOf(t),1);else if(d.length<DECK)d.push(t);else msg=`편성은 ${DECK}종까지예요. 먼저 하나를 빼세요. ${msg}`;
+    save.deck=d;persist();openPrep(i,msg)}});
+  $('modal').querySelector('.box').scrollTop=top;
 }
 function openUpgrade(){
   const left=totalStars()-spent();
   const rows=['hero',...ORDER].map(t=>{const l=save.lv[t]||0,h=t==='hero',ok=h||unlocked(t);
-    const btn=!ok?`<button disabled>${UNLOCK[t]}단계 후</button>`:l>=3?'<button disabled>최대</button>':`<button data-a="up" data-v="${t}" ${left<l+1?'disabled':''}>⭐ ${l+1}</button>`;
+    const btn=!ok?`<button disabled>${UNITS[t].at}단계 후</button>`:l>=3?'<button disabled>최대</button>':`<button data-a="up" data-v="${t}" ${left<l+1?'disabled':''}>⭐ ${l+1}</button>`;
     return`<div class="up"><em>${h?HEROES[save.hero].e:UNITS[t].e}</em><div><b>${h?'영웅 전체':UNITS[t].n} Lv.${l}</b><p class="sub">${h?'모든 영웅에게 적용':UNITS[t].d}</p></div>${btn}</div>`}).join('');
   modal(`<h3>강화 · 남은 별 ${left}</h3><p class="sub">한 단계마다 체력과 공격력 12% 증가. 초기화는 언제든 무료입니다.</p>${rows}<div class="btns"><button data-a="r">초기화</button><button class="primary" data-a="x">완료</button></div>`,
   {up:t=>{save.lv[t]=(save.lv[t]||0)+1;persist();openUpgrade()},r:()=>{save.lv={};persist();openUpgrade()},x:()=>{closeModal();renderHome()}});
 }
 function start(i){
-  closeModal(); S=newBattle(i,save.hero,{...save.lv}); S.avail=ORDER.filter(unlocked);
-  sel='inf';paused=false;ended=false;acc=0;
+  closeModal(); S=newBattle(i,save.hero,{...save.lv}); S.avail=deckOf();
+  sel=S.avail[0];paused=false;ended=false;acc=0;
   $('home').hidden=true;$('battle').hidden=false;
   $('goal').textContent=goalText(S.st)+(S.st.rule?' · '+RULES[S.st.rule].split(':')[0]:'');
   $('foeName').textContent=S.st.goal==='boss'?BOSS[S.st.boss].n:'적 기지';
-  $('cards').innerHTML=ORDER.map((t,k)=>S.avail.includes(t)?`<button class="card" data-c="${t}" title="${UNITS[t].d} (${k+1})"><u></u><em>${UNITS[t].e}</em>${UNITS[t].n}</button>`:`<button class="card" disabled><em>🔒</em>${UNLOCK[t]}단계</button>`).join('')+`<button class="card" data-c="hero" title="영웅을 다른 줄로 이동 (A)"><em>${HEROES[S.heroKey].e}</em>이동</button>`;
+  $('cards').innerHTML=Array.from({length:DECK},(_,k)=>{const t=S.avail[k];return t?`<button class="card" data-c="${t}" title="${UNITS[t].d} (${k+1})"><u></u><em>${UNITS[t].e}<sub>${UNITS[t].w}</sub></em>${UNITS[t].n}</button>`:'<button class="card" disabled><em>＋</em>빈칸</button>'}).join('')+`<button class="card" data-c="hero" title="영웅을 다른 줄로 이동 (A)"><em>${HEROES[S.heroKey].e}</em>이동</button>`;
   resize(); hud();
 }
 function goHome(){S=null;closeModal();$('battle').hidden=true;$('home').hidden=false;renderHome()}
@@ -446,14 +501,14 @@ $('speed').onclick=()=>{speed=speed===1?2:1;$('speed').textContent=speed+'×'};
 $('pause').onclick=pauseMenu;
 function pauseMenu(){
   if(!S||S.over||S.needPerk||paused)return; paused=true;
-  modal(`<h3>일시정지</h3><p class="sub">상성: 보병 → 기병 → 궁수 → 비행병. 방패병은 원거리 공격에 강합니다.</p><p class="sub" style="margin-top:8px">키보드: 1~6 유닛, A 영웅 이동, Q·W·E 줄, S 스킬, D 전진/후퇴, Z·X·C 명령</p>
+  modal(`<h3>일시정지</h3><p class="sub">상성: 보병·창병 → 기병 → 궁수 등 뒷줄 → 공중. 자폭병은 닿기 전에 원거리로 잡으세요.</p><p class="sub" style="margin-top:8px">키보드: 1~6 유닛, A 영웅 이동, Q·W·E 줄, S 스킬, D 전진/후퇴, Z·X·C 명령</p>
   <div class="btns"><button data-a="q">나가기</button><button data-a="r">다시 시작</button><button class="primary" data-a="c">계속</button></div>`,{q:goHome,r:()=>start(S.idx),c:()=>{paused=false;closeModal()}});
 }
 document.addEventListener('visibilitychange',()=>{if(document.hidden)pauseMenu()});
 document.addEventListener('keydown',e=>{
   if(!S||!$('modal').hidden||e.repeat||e.ctrlKey||e.metaKey||e.altKey)return;
   const c=e.code,n=/^Digit([1-6])$/.exec(c);
-  if(n){const t=ORDER[n[1]-1];if(S.avail.includes(t))sel=t}
+  if(n){const t=S.avail[n[1]-1];if(t)sel=t}
   else if(c==='KeyA')sel='hero';
   else if(['KeyQ','KeyW','KeyE'].includes(c))useLane(['KeyQ','KeyW','KeyE'].indexOf(c));
   else if(c==='KeyS')castSkill(S);else if(c==='KeyD')S.stance=S.stance==='go'?'back':'go';
@@ -471,7 +526,8 @@ function finish(){
   if(win){
     const fresh=!cleared(i),old=save.stars[i]||[0,0,0]; save.stars[i]=old.map((v,k)=>v|st[k]);
     if(!save.best[i]||S.t<save.best[i])save.best[i]=S.t; save.seen=true; persist();
-    const u=ORDER.find(t=>UNLOCK[t]===i+1); if(fresh&&u)news=`<li>새 병종: ${UNITS[u].e} <b>${UNITS[u].n}</b> · ${UNITS[u].d}</li>`;
+    if(fresh)for(const u of ORDER.filter(t=>UNITS[t].at===i+1)){news+=`<li>새 병종: ${UNITS[u].e} <b>${UNITS[u].n}</b> · ${UNITS[u].d}</li>`;if(save.deck.length<DECK&&!save.deck.includes(u))save.deck.push(u)}
+    persist();
   }
   const more=win&&i+1<STAGES.length;
   modal(`<h3>${win?(i===9?'모든 전선을 돌파했습니다!':'돌파 성공!'):S.over==='time'?'시간 초과':'기지가 무너졌습니다'}</h3>${win?`<div class="big">${starStr(count(st))}</div>`:''}
@@ -517,20 +573,23 @@ function draw(){
   if(B&&!B.dead&&B.wind>0){g.fillStyle=`rgba(226,60,40,${.25+.3*(1-B.wind/1.6)})`;const a=X(Math.max(0,B.x-270)),z=X(Math.min(LEN,B.x+130));g.fillRect(a,B.lane*lh,z-a,lh)}
   for(const u of [...S.units].sort((a,b)=>(a.boss?-1:0)-(b.boss?-1:0)||a.id%3-b.id%3)){
     if(u.side&&!seen(u.x,u.lane))continue;
-    const h=u.type==='hero',r=u.boss?R*2:h?R*1.25:R,fl=u.type==='fly';
+    const h=u.type==='hero',r=u.boss?R*2:h?R*1.25:u.type==='ele'?R*1.4:u.type==='mini'?R*.6:R,fl=FLY.has(u.type);
     const x=X(u.x),y=(u.lane+.5)*lh+(u.boss||h?0:(u.id%3-1)*Math.min(R*.95,lh*.17))-(fl?R*.6:0);
     if(fl){g.fillStyle='#0004';g.beginPath();g.ellipse(x,y+R*1.3,r*.8,r*.25,0,0,7);g.fill()}
     g.fillStyle=u.hit>0?'#fff':u.side?'#b8483a':'#2f7db8';g.beginPath();g.arc(x,y,r,0,7);g.fill();
     g.lineWidth=h||u.boss?3:1.5;g.strokeStyle=u.rage>0?'#ff5a36':u.shield>0?'#8ff':h||u.boss?'#f2b84b':'#0006';g.stroke();
     emoji(u.emoji,x,y+1,r*1.25);
+    if(u.badge)emoji(u.badge,x+r*.75,y+r*.65,r*.75);
+    if(u.curse>0)emoji('🌀',x-r*.7,y-r*.6,r*.7);
     if(u.stun>0&&u.side)emoji('💫',x,y-r*1.2,r*.8);
     const w=r*2;g.fillStyle='#0009';g.fillRect(x-r,y-r-6,w,4);g.fillStyle=u.side?'#ff8a75':'#86d97f';g.fillRect(x-r,y-r-6,w*Math.max(0,u.hp/u.max),4);
   }
   for(const f of S.fx){
     if(!('x' in f)||(fog&&!seen(f.x,f.lane)))continue;
     const a=f.t/f.m,y=(f.lane+.5)*lh,x=X(f.x);g.globalAlpha=Math.max(0,a);
-    if(f.k==='shot'){g.strokeStyle=f.side?'#ffc0a8':'#d8f0ff';g.lineWidth=2.5;const q=x+(X(f.x2)-x)*(1-a);g.beginPath();g.moveTo(x+(q-x)*.75,y);g.lineTo(q,y);g.stroke()}
+    if(f.k==='shot'){g.strokeStyle=f.side?'#ffc0a8':'#d8f0ff';g.lineWidth=2.5;const q=x+(X(f.x2)-x)*(1-a);const y2=((f.lane2??f.lane)+.5)*lh,z=y+(y2-y)*(1-a);g.beginPath();g.moveTo(x+(q-x)*.75,y+(z-y)*.75);g.lineTo(q,z);g.stroke()}
     else if(f.k==='die')emoji(f.e,x,y+(f.id%3-1)*R*.9-(1-a)*20,R*1.2);
+    else if(f.k==='heal')emoji('💚',x,y-R-(1-a)*14,R*.7);
     else if(f.k==='boom'){g.fillStyle='#ffb347';g.beginPath();g.ellipse(x,y,(X(f.r)-X(0))*(1.2-a*.6),lh*.38,0,0,7);g.fill()}
     else if(f.k==='skill'){g.fillStyle='#ffe9a0';g.fillRect(p*.72,f.lane*lh,W-p*1.44,lh)}
     g.globalAlpha=1;
