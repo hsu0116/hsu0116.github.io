@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>역사 랜덤 디펜스</title>
-<meta name="claude:search" content="한국사 인물로 하는 랜덤 디펜스(랜디) 게임. 백성을 무작위로 소환하고 조합법대로 합쳐 이순신, 세종대왕, 단군왕검 같은 영웅을 만들어 성을 빙빙 도는 침략군 40라운드를 막는다. 단청 색의 궁궐 마당 전장, 조합 도감과 목표 추적이 있다. Korean history random tower defense, 역랜디.">
+<meta name="claude:search" content="한국사 인물 151명으로 하는 랜덤 디펜스(랜디) 게임. 백성을 무작위로 소환하고 조합법대로 합쳐 통제사 이순신, 세종대왕, 안중근 같은 전설을 만들어 성을 빙빙 도는 침략군 40라운드를 막는다. 단청 색의 궁궐 마당 전장, 시대 시너지, 검색되는 조합 도감과 목표 추적이 있다. Korean history random tower defense.">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;600;800&family=Song+Myung&display=swap" rel="stylesheet">
 <style>
 :root{--red:#86201c;--deep:#3a0f10;--panel:#4d1516;--line:#a9443a;--ink:#fff3e0;--dim:#f0c4b0;--gold:#ffc83d;--jade:#2fa58e}
@@ -38,7 +38,7 @@ main{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) 370px}
 .cb{width:100%;display:flex;align-items:center;gap:8px;text-align:left;margin-bottom:5px;background:#6d2422;padding:5px 10px 5px 5px}
 .cb img{width:42px;height:42px;border-radius:6px;flex:none}.cb span{flex:1;line-height:1.3}.cb small{display:block;font-size:13px;color:var(--dim)}
 .cb em{font-style:normal;font-weight:800;color:var(--gold);flex:none}
-.g0{color:#e6ddd2}.g1{color:#8fe0a4}.g2{color:#8ec8ff}.g3{color:#ffc83d}.g4{color:#ff9d8a}
+.g0{color:#e6ddd2}.g1{color:#8fe0a4}.g2{color:#8ec8ff}.g3{color:#d3a6ff}.g4{color:#ffc83d}
 .ing{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px}.ing i{font-style:normal;font-size:13px;padding:3px 8px;border-radius:6px;background:var(--deep);color:var(--dim)}.ing i.ok{background:#1f7d6b;color:#fff}
 .btns{display:flex;gap:6px;margin-top:8px}.btns button{flex:1}
 dialog{color:var(--ink);background:var(--panel);border:0;border-radius:12px;padding:0;width:min(920px,94vw);max-height:90vh;box-shadow:0 0 0 4px #2fa58e,0 0 0 8px var(--deep)}
@@ -63,6 +63,12 @@ dialog::backdrop{background:#1c0607cc}
  #info{padding:8px 10px}
 }
 @media(max-width:500px){header{justify-content:space-between}#ctl{width:100%;margin:0}#ctl button{flex:1 1 auto;padding:4px 6px}}
+.chip{min-height:32px;font-size:13px;padding:3px 9px;border-radius:6px;background:var(--panel);color:var(--dim)}.chip.ok{background:#1f7d6b;color:#fff}
+.warn{background:#8c2a22;color:#fff;padding:6px 10px;border-radius:6px;margin-top:6px}.dim,small{color:var(--dim)}.sk{margin-top:6px}.sk b{color:var(--gold)}.mt{margin-top:6px}.mb{margin-bottom:8px}.wide{width:100%;margin-top:6px}
+.bar{height:8px;background:var(--deep);border-radius:4px;margin:4px 0;overflow:hidden}.bar i{display:block;height:100%;background:var(--gold)}
+.syn{display:flex;gap:8px;justify-content:space-between;padding:5px 9px;margin-bottom:4px;border-radius:6px;background:#3a0f10;color:#c99;font-size:13px}.syn.on{background:#1f7d6b;color:#fff}
+.card .chip{width:auto;margin:0}#acts .main small{color:#3a0f10}.flt{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:10px}.flt input{grid-column:1/-1}.flt input,.flt select{font-size:16px;min-height:44px;border:0;border-radius:8px;padding:6px 10px;background:var(--deep);color:var(--ink);width:100%}
+.card .sk,.card .dim{color:var(--ink)}.card p.dim,.card small{color:var(--dim)}summary{cursor:pointer;padding:8px 0;color:var(--dim)}
 </style>
 </head>
 <body>
@@ -80,182 +86,395 @@ dialog::backdrop{background:#1c0607cc}
  <aside id="side"><div id="acts"></div><div id="info"></div></aside>
 </main>
 <dialog id="start"><canvas id="heroes" width="1240" height="340"></canvas><div class="db" id="startBody"></div></dialog>
-<dialog id="book"><div class="dh"><h2 style="font-size:28px">인물 도감</h2><button data-a="close" id="bClose1">닫기</button></div><div class="db" id="bookBody"></div></dialog>
+<dialog id="book"><div class="dh"><h2 style="font-size:28px">인물 도감</h2><button data-a="close" id="bClose1">닫기</button></div><div class="db"><div class="flt"><input id="fQ" type="search" placeholder="이름, 재료, 스킬로 찾기" aria-label="검색"><select id="fG" aria-label="등급"></select><select id="fE" aria-label="시대"></select><select id="fR" aria-label="역할"></select></div><p id="bookN"></p><div class="cards" id="cards"></div></div></dialog>
 <dialog id="pick"><div class="dh"><h2 style="font-size:28px">천거할 백성 고르기</h2><button data-a="close" id="bClose2">닫기</button></div><div class="db picks" id="pickBody"></div></dialog>
 
 <script>
 /* ===== 데이터 ===== */
-const GRADE=['흔함','안흔함','희귀함','전설','신화'], GC=['#e6ddd2','#63c97d','#4ba3f2','#ffc83d','#ff6a52'];
-const KIND={w:'무예',s:'학문',f:'화약'};
-// dps: 등급별 기준 초당 피해량. 각 유닛의 k가 여기에 곱해진다.
-const DPS=[10,32,110,380,1300], SELL=[8,18,45,110,300];
+const GRADE=['흔함','안흔함','특별함','희귀함','전설'], GC=['#e6ddd2','#63c97d','#4ba3f2','#c58bff','#ffc83d'];
+const KIND={w:'무예',s:'학문',f:'화약'}, DPS=[10,28,65,150,400], SELL=[8,16,32,60,120];
+const ERAS={구:'고구려',백:'백제',신:'신라·가야',남:'남북국',고:'고려',조:'조선 전기',왜:'왜란·호란',후:'조선 후기',근:'근대'};
+// 역할: 이름, 계열, 화력계수, 공격주기, 사거리
+const ROLE={S:['근접 연타','w',1.35,.5,180],L:['근접 강타','w',1.2,.8,200],A:['원거리','w',1,.9,320],B:['보스 저격','w',.95,1.1,360],G:['사격','f',1.05,.7,340],C:['폭발','f',.75,1.4,290],M:['범위','s',.75,1.1,260],D:['둔화','s',.65,1,250],T:['기절·정지','s',.7,1.2,250],U:['강화','s',.5,1,240],E:['재화','s',.5,1,230]};
+// 이름|등급|시대|역할|조합법|소개|스킬|외형
+const DATA=`농민|0||L||이름 없는 농부|품앗이: 다른 농민 1명마다 공격력 +5% (최대 20%)|wn band hoe
+창병|0||L||긴 창을 든 보병|기병 막기: 기마 적에게 피해 +30%|be jeon spear
+검수|0||S||앞줄의 칼잡이|연속 베기: 10% 확률로 한 번 더 공격|rk jeon sword
+궁수|0||A||활을 쓰는 병사|조준: 사거리 끝 3분의 1에 있는 적에게 피해 +20%|gk jeon bow
+기마병|0||S||말을 탄 정예병|돌격: 처음 공격하는 적에게 피해 2배|ny helm spear
+승려|0||D||나라를 지킨 스님|염불: 맞은 적 15% 둔화|eo bald staff
+선비|0||M||글 읽는 사람|글공부: 반경 45 범위 피해|wb gat book
+의원|0||U||백성을 고치는 이|침술: 맞닿은 칸 아군 공격 속도 +5%|pw samo bowl
+장인|0||C||솜씨 좋은 기술자|망치질: 8회마다 반경 50에 200% 피해|nw band hammer
+온달|1|구|L|농민+검수|고구려의 장수|우직한 일격: 8% 확률로 0.7초 기절|nr feather sword
+을파소|1|구|E|선비+창병|고구려 국상|진대법: 라운드마다 엽전 3냥, 흔함 유닛이 10명 이상이면 6냥|tw feather coin
+담징|1|구|M|승려+장인|고구려의 화승|종이와 먹: 맞은 적이 3초간 받는 학문 피해 +10%|eb bald brush
+왕인|1|백|U|선비+장인|백제의 학자|천자문: 맞닿은 칸 학문 아군 공격력 +12%|bw crown book
+관창|1|신|S|창병+기마병|신라 화랑|홀로 돌격: 주변 8칸에 아군이 없으면 공격력 +30%|yp feather spear
+사다함|1|신|L|기마병+궁수|대가야를 친 화랑|선봉: 라운드 시작 후 8초간 공격 속도 +40%|iy feather sword
+이사부|1|신|C|궁수+농민|우산국을 얻은 장군|나무 사자: 6회마다 대상 주변 적이 1초간 뒤로 걷기|gy helm cannon
+우륵|1|신|D|선비+농민|가야금의 악사|열두 곡: 3명을 동시에 공격하고 25% 둔화|bw topknot zither
+솔거|1|신|T|장인+농민|신라의 화가|노송도: 10% 확률로 적이 벽에 부딪힌 듯 0.8초 기절|wg band brush
+혜초|1|남|M|승려+선비|인도를 다녀온 승려|먼 여행길: 라운드마다 공격력 +1% 누적 (최대 25%)|oe bald staff
+척준경|1|고|S|검수+기마병|고려의 맹장|단신 돌파: 같은 적을 칠 때마다 공격 속도 +5% (최대 40%)|kr helm dual
+박서|1|고|L|검수+창병|귀주성의 수장|귀주성 사수: 적이 50명 이상이면 공격력 +30%|er helm sword
+김윤후|1|고|B|승려+궁수|처인성의 승장|처인성의 화살: 보스 피해 +40%|er bald bow
+문익점|1|고|E|선비+의원|목화를 들여온 문신|목화씨: 라운드마다 엽전 4냥|wn samo coin
+장금|1|조|U|의원+농민|중종의 의녀|수라간의 손길: 아군 전체 공격 속도 +4%|ti bun bowl
+김시민|1|왜|A|창병+궁수|진주성의 목사|진주성 수성: 바깥 줄 칸에 있으면 공격력 +25%|rb helm bow
+명림답부|2|구|D|을파소+창병+농민|고구려 국상|청야 전술: 반경 100의 적 25% 둔화, 둔화된 적에게 피해 +8%|nb feather staff
+밀우|2|구|T|온달+검수+창병|동천왕을 구한 결사대|결사 저지: 12% 확률로 1초 기절, 적이 60명 이상이면 확률 2배|rk feather spear
+계백|2|백|S|관창+검수+농민|황산벌의 장군|오천 결사대: 적 10명마다 공격력 +4%|rk helm dual
+흑치상지|2|백|L|사다함+검수+기마병|백제 부흥군 장수|임존성 봉기: 라운드마다 처음 5회 공격은 250% 피해|kb helm sword
+아비지|2|백|U|담징+장인+농민|황룡사 탑을 지은 장인|구층 목탑: 맞닿은 칸 아군 사거리 +30, 공격력 +8%|on topknot hammer
+노리사치계|2|백|D|왕인+승려+승려|불교를 전한 사신|불법 전파: 둔화가 주변 적 2명에게 옮겨 붙음|yo bald book
+원효|2|신|M|혜초+승려+농민|일심의 승려|무애가: 반경 70 피해와 20% 둔화|eo bald staff
+의상|2|신|D|혜초+승려+선비|화엄의 승려|화엄 일승: 둔화된 적이 받는 피해 +10%|ro bald book
+거칠부|2|신|L|이사부+선비+검수|국사를 쓴 재상|국사 편찬: 마당의 신라 인물 1명마다 공격력 +6%|gy feather sword
+김춘추|2|신|T|이사부+기마병+선비|신라의 외교가|동맹 담판: 10회마다 반경 90의 적 1초 정지|py crown cane
+백결|2|신|U|우륵+농민+농민|거문고의 명인|방아 타령: 흔함과 안흔함 아군 공격 속도 +15%|wn topknot zither
+장보고|2|남|A|이사부+궁수+검수|청해진의 주인|해적 소탕: 2명 동시 공격, 라운드마다 엽전 4냥|by helm bow
+최치원|2|남|M|왕인+선비+선비|당에서 이름난 문장가|토황소격문: 체력 50% 이하인 적에게 피해 +40%|tw samo brush
+장문휴|2|남|A|사다함+궁수+창병|발해의 장군|등주 기습: 성문에서 나온 지 5초 안의 적에게 피해 +50%|pb helm bow
+양규|2|고|A|척준경+궁수+창병|흥화진의 장수|포로 구출: 적 20명을 처치할 때마다 공격력 +2% (최대 40%)|gr helm bow
+서희|2|고|T|혜초+선비+기마병|담판의 외교관|강동 담판: 8회마다 대상 주변 적 1초 정지, 받는 피해 +15%|by samo book
+만적|2|고|S|온달+농민+검수|신분에 맞선 노비|씨가 따로 있으랴: 희귀함 이상 아군이 없으면 공격력 +60%|nk band dual
+일연|2|고|M|담징+승려+선비|삼국유사의 저자|삼국유사: 고구려, 백제, 신라 인물이 함께 있으면 공격력 +30%|ne bald book
+정지|2|고|C|박서+궁수+장인|관음포의 제독|관음포 화포: 반경 80 폭발, 왜구에게 피해 +40%|bk helm cannon
+최무선|2|고|C|문익점+장인+궁수|화약을 만든 발명가|화통도감: 반경 85 폭발, 3초간 매초 15% 화상|py samo cannon
+장영실|2|조|U|솔거+장인+농민|관노 출신 과학자|자동 시계: 10초마다 2초간 아군 공격 속도 +25%|bw samo gear
+김종서|2|조|L|박서+기마병+궁수|육진을 연 장군|육진 개척: 기마 적에게 피해 +50%|rb helm sword
+황희|2|조|U|을파소+선비+농민|세종의 정승|네 말도 옳다: 서로 다른 역할 1종마다 아군 공격력 +1.5%|rw samo book
+이종무|2|조|A|김시민+검수+궁수|대마도를 친 장군|대마도 정벌: 3회마다 멀리 있는 적 1명에게 200% 추가 피해|tr helm bow
+안견|2|조|D|솔거+선비+장인|안평대군의 화가|몽유도원도: 반경 90에 안개를 남겨 4초간 30% 둔화|wk gat brush
+박연|2|조|U|우륵+선비+장인|아악을 정비한 악인|아악 정비: 학문 아군 공격 속도 +12%|gw samo zither
+성삼문|2|조|M|왕인+선비+의원|집현전 학사|충절: 맞닿은 칸에서 유닛이 사라지면 그 라운드 공격력 +50%|bw samo brush
+임꺽정|2|조|S|척준경+농민+검수|조선의 의적|관아 털이: 적 처치 때 10% 확률로 엽전 1냥 추가|nk topknot dual
+무관 이순신|2|조|A|김시민+기마병+궁수|무과에 급제한 무관|버드나무 부목: 기절당하지 않음, 15회마다 300% 피해|be jeon bow
+사명대사|2|왜|M|김윤후+승려+창병|승병장 유정|승병 결집: 마당의 승려 계열 1명마다 공격력 +8%|er bald spear
+곽재우|2|왜|S|온달+농민+기마병|의병장|붉은 옷: 5회마다 다른 곳의 적 1명에게도 200% 피해|rw helm sword
+허준|2|왜|U|장금+의원+선비|동의보감의 저자|동의보감: 아군 전체 공격력 +7%|rw samo bowl
+논개|2|왜|B|장금+농민+검수|진주의 의인|의암: 보스를 묶어 20초마다 1.5초 정지|ir bun sword
+김만덕|2|후|E|문익점+의원+농민|제주의 거상|나눔: 라운드마다 엽전 9냥, 3라운드마다 무작위 백성 1명|ty bun coin
+김정호|2|후|U|담징+장인+선비|지도를 만든 지리학자|답사: 아군 전체 사거리 +15|wn gat map
+김홍도|2|후|T|솔거+농민+선비|풍속화의 거장|씨름도: 6회마다 적 2명을 서로 부딪치게 해 150% 피해와 0.8초 기절|wt gat brush
+을지문덕|3|구|D|명림답부+온달+선비|고구려의 명장|거짓 후퇴: 8회마다 적을 한곳에 모으고 2초간 45% 둔화|by feather brush
+양만춘|3|구|B|밀우+이사부+궁수|안시성의 성주|안시성의 명궁: 7회마다 400% 피해, 보스에게는 600%|gy helm bow
+연개소문|3|구|S|밀우+온달+검수|고구려의 막리지|다섯 자루 칼: 5회마다 주변 적 5명에게 150% 피해|kr feather dual
+소수림왕|3|구|U|명림답부+담징+승려|율령을 편 임금|율령 반포: 아군 전체 공격력 +10%, 같은 줄 아군은 +15%|ry crown book
+무령왕|3|백|E|아비지+왕인+농민|백제를 다시 일으킨 왕|갱위강국: 라운드마다 엽전 10냥, 보유 엽전 100냥마다 공격력 +5%|py crown coin
+성왕|3|백|L|노리사치계+왕인+창병|사비로 옮긴 임금|사비 천도: 칸을 옮긴 뒤 10초간 공격력 +60% (라운드당 1회)|wp crown sword
+서동|3|백|T|백결+왕인+농민|서동요의 주인공|서동요: 10회마다 적 3명을 홀려 3초간 거꾸로 걷게 함|gn topknot zither
+김유신|3|신|L|거칠부+관창+기마병|화랑의 우두머리|화랑의 맹세: 보스 피해 +40%, 관창이 있으면 공격 속도 +15%|yp helm sword
+원술랑|3|신|S|거칠부+사다함+창병|김유신의 아들|매소성의 속죄: 보스 체력 10%가 줄 때마다 공격력 +6%|wr helm dual
+진흥왕|3|신|L|거칠부+이사부+기마병|한강을 차지한 왕|순수비: 시대가 바뀔 때마다 공격력 +8%|oy crown spear
+월명사|3|남|D|백결+솔거+승려|향가를 지은 승려|제망매가: 둔화 중 죽은 적 자리에 2초간 둔화 지대 생성|ep bald zither
+대무예|3|남|L|장문휴+사다함+기마병|발해 무왕|선제 공격: 적이 30명 미만이면 공격 속도 +35%|pb helm spear
+해상왕 장보고|3|남|A|장보고+이사부+창병|바다의 왕|청해진 무역: 3명 동시 공격, 라운드마다 엽전 8냥|ty helm bow
+김대성|3|남|M|아비지+솔거+장인|불국사를 지은 재상|석굴암: 반경 90 피해, 칸을 옮기지 않은 라운드마다 공격력 +4% (최대 40%)|oy samo hammer
+설총|3|남|U|원효+왕인+선비|이두를 정리한 학자|이두: 학문 아군 공격력 +18%|tw samo brush
+강감찬|3|고|T|서희+척준경+기마병|고려의 명재상|흥화진 물막이: 10회마다 반경 120에 300% 피해, 1초 기절|gy samo sword
+최영|3|고|L|정지+박서+검수|고려의 명장|황금을 돌같이: 보유 엽전이 50냥 미만이면 공격력 +35%|wr helm spear
+윤관|3|고|L|양규+척준경+창병|별무반의 사령관|별무반: 농민, 창병, 기마병, 승려 1명마다 공격력 +7%|bo helm sword
+의천|3|고|E|의상+혜초+승려|천태종을 연 국사|주전론: 엽전을 얻을 때마다 10% 추가 (소수점 누적)|yr bald coin
+지눌|3|고|D|의상+담징+승려|수선사의 승려|돈오점수: 첫 공격은 60% 둔화, 이후 30% 둔화 유지|eg bald staff
+김부식|3|고|M|최치원+을파소+선비|삼국사기의 편찬자|기전체: 적의 유형별 약점 피해 +20%|kb samo book
+정몽주|3|고|D|서희+문익점+선비|고려의 충신|단심가: 팔거나 조합 재료로 쓰지 않은 라운드마다 공격력 +3% (최대 45%)|wr samo brush
+정도전|3|조|U|황희+문익점+장인|조선을 설계한 문신|한양 도성: 바깥 줄 아군 공격력 +15%|tk samo map
+이천|3|조|C|장영실+담징+장인|활자와 천문 기구의 장인|갑인자: 8회마다 활자 6개를 흩뿌려 각 80% 범위 피해|by samo gear
+신사임당|3|조|D|안견+우륵+선비|초충도의 화가|초충도: 3명에게 30% 둔화, 둔화가 풀릴 때 100% 추가 피해|ig bun brush
+이황|3|조|U|성삼문+을파소+선비|도산의 학자|경(敬): 둔화와 기절을 거는 아군의 지속 시간 +20%|wk jeongja book
+이이|3|조|E|황희+왕인+선비|아홉 번 장원한 학자|구도장원공: 과거 비용 -10냥, 9번째 과거는 희귀함 이상 확정|wb jeongja book
+황진이|3|조|T|박연+우륵+농민|송도의 명기|벽계수야: 12회마다 반경 110의 적 1.5초 정지|rp bun zither
+홍길동|3|조|S|임꺽정+사다함+승려|기록과 소설 속의 도적|분신술: 8초마다 3초간 분신 2명이 50% 피해로 함께 공격|bk straw dual
+허난설헌|3|조|M|안견+솔거+선비|조선의 시인|규원가: 반경 80 피해, 3초 뒤 같은 자리에 50% 피해 반복|pi bun book
+권율|3|왜|C|곽재우+김시민+창병|행주의 도원수|이치 전투: 반경 100 폭발, 맞닿은 아군 1명마다 피해 +6%|ry helm cannon
+서산대사|3|왜|T|사명대사+혜초+승려|승병을 일으킨 휴정|호국 격문: 반경 80 피해, 12% 확률로 1초 기절|no bald staff
+류성룡|3|왜|E|성삼문+김시민+선비|전란의 영의정|인재 천거: 보스를 잡을 때마다 천거패 1개 추가|rk samo book
+전라좌수사 이순신|3|왜|C|무관 이순신+김시민+장인|전쟁을 준비한 수사|옥포 해전: 반경 95 폭발, 라운드 첫 10회 공격 피해 +50%|bw helm cannon
+정문부|3|왜|A|곽재우+관창+궁수|함경도 의병장|북관 대첩: 3명 동시 공격, 기마 적에게 피해 +40%|tk helm bow
+임경업|3|왜|L|이종무+박서+기마병|병자호란의 장수|백마산성: 병자호란 적에게 피해 +50%, 중갑에게 피해가 줄지 않음|ky helm sword
+이장손|3|왜|C|최무선+김윤후+장인|비격진천뢰의 발명가|비격진천뢰: 5회마다 1.5초 뒤 터지는 폭탄, 반경 110에 280% 피해|no band bomb
+정기룡|3|왜|S|곽재우+척준경+기마병|상주의 기병장|육십 전 무패: 보스를 잡을 때마다 공격력 +10%|gr helm dual
+정약용|3|후|U|김정호+문익점+장인|실학의 집대성자|실사구시: 계열 강화 비용 -15%|wb jeongja gear
+안용복|3|후|T|장보고+온달+농민|울릉도와 독도를 지킨 어부|울릉도 담판: 8회마다 대상 주변 적을 성문 쪽으로 밀어냄|tn straw flagb
+박지원|3|후|M|김홍도+문익점+선비|열하일기의 저자|허생전: 보유 엽전 50냥마다 범위 피해 +5% (최대 50%)|wg gat book
+신윤복|3|후|D|김홍도+솔거+농민|미인도의 화가|월하정인: 적 2명을 이어 한쪽이 받은 피해 30%를 나눔|wi gat brush
+이제마|3|후|U|허준+장금+의원|사상의학의 창시자|사상 체질: 아군 역할에 따라 공격력, 속도, 지속 시간 +12% 또는 사거리 +35|wp gat bowl
+홍경래|3|후|S|임꺽정+온달+창병|평안도 봉기의 지도자|정주성 항전: 적이 70명 이상이면 공격 속도 +50%|rk topknot dual
+전봉준|3|근|S|만적+문익점+농민|동학 농민군 지도자|녹두장군: 흔함 유닛 1명마다 공격력 +6% (최대 60%)|wk topknot spear
+신돌석|3|근|L|곽재우+사다함+농민|평민 출신 의병장|태백산 호랑이: 4회마다 건너뛰어 가장 앞선 적에게 250% 피해|nw band sword
+광개토대왕|4|구|L|연개소문+명림답부+온달|고구려의 정복 군주|만주 정벌: 9회마다 반경 180에 500% 피해. 시대가 바뀔 때마다 사거리 +10|ry crown sword
+장수왕|4|구|T|소수림왕+밀우+을파소|남진한 태왕|남진 정책: 9회마다 반경 170에 350% 피해, 1초 기절. 오래 있을수록 강해져 라운드마다 공격력 +1%|oy crown staff
+살수 을지문덕|4|구|D|을지문덕+명림답부+을파소|살수의 승장|살수대첩: 8회마다 물길이 길 한 변을 쓸어 350% 피해, 3초간 60% 둔화|by feather sword
+대막리지 연개소문|4|구|S|연개소문+밀우+척준경|고구려의 실권자|천리장성: 10회마다 길에 3초간 벽을 세워 적을 막고 400% 피해|ky feather dual
+근초고왕|4|백|A|성왕+계백+이사부|백제의 전성기를 연 왕|평양성 공격: 10회마다 1명에게 1,000% 피해. 기본 공격이 적 3명에게 이어짐|py crown sword
+무왕|4|백|U|서동+아비지+왕인|미륵사를 세운 왕|미륵의 꿈: 아군 전체 공격력 +16%. 백제 인물은 두 배로 받음|gy crown staff
+황산벌 계백|4|백|S|무령왕+계백+관창|최후의 결전|네 번의 승리: 라운드마다 4번, 2초간 공격력 300%로 난무|ry helm dual
+태종무열왕|4|신|T|진흥왕+김춘추+관창|진골 출신의 왕|나당 연합: 10회마다 반경 200에 300% 피해, 1초 기절. 다른 시대 아군 공격력 +8%|ty crown cane
+흥무대왕 김유신|4|신|L|김유신+김춘추+사다함|죽은 뒤 왕이 된 장군|삼국 통일의 검: 9회마다 반경 150에 500% 피해. 보스 피해 +60%|yr helm sword
+화쟁국사 원효|4|신|M|설총+원효+담징|화쟁을 편 고승|화쟁: 9회마다 반경 200에 400% 피해. 계열 저항을 무시함|yo bald staff
+문무왕|4|남|U|원술랑+의상+이사부|통일을 마친 왕|삼국 통일: 아군 전체 공격력 +18%. 고구려, 백제, 신라 시너지 인원 각각 +1|by crown sword
+대조영|4|남|S|양만춘+흑치상지+온달|발해의 시조|천문령 돌파: 8회마다 반경 150에 500% 피해, 0.8초 기절|pk helm spear
+발해 선왕|4|남|A|대무예+장문휴+사다함|해동성국의 왕|오경 십오부: 마당의 서로 다른 줄 1개를 채울 때마다 공격력 +10%. 4명 동시 공격|wy crown bow
+왕건|4|고|A|해상왕 장보고+정지+박서|고려의 시조|호족 포섭: 마당에 있는 시대 1종마다 아군 공격력 +3%. 3명 동시 공격|or ik bow
+귀주 강감찬|4|고|T|강감찬+양규+척준경|일흔의 총사령관|귀주대첩: 9회마다 반경 190에 450% 피해, 1.2초 기절|gk helm sword
+공민왕|4|고|U|정몽주+일연+문익점|원에 맞선 개혁 군주|쌍성총관부 수복: 아군 공격 속도 +16%. 적의 저항을 절반으로 줄임|iy ik brush
+화통도감 최무선|4|고|C|최영+최무선+문익점|화포의 아버지|진포대첩: 7회마다 화살불 8발이 각 70% 범위 피해. 화상 30%|pr samo cannon
+동북구성 윤관|4|고|L|윤관+양규+박서|여진을 정벌한 장군|아홉 성: 9회마다 길 아홉 곳에 250% 피해|bk helm spear
+광종|4|고|E|김부식+최치원+을파소|과거제를 연 임금|노비안검법: 5라운드마다 흔함 1명을 특별함으로 승급. 과거 비용 -10냥|yk ik book
+팔만대장경 수기대사|4|고|D|지눌+일연+담징|대장경을 교정한 승려|대장경: 모든 적 15% 둔화. 10회마다 반경 200에 350% 피해|oy bald book
+세종대왕|4|조|U|이천+장영실+우륵|조선의 네 번째 임금|집현전: 아군 공격력 +20%, 공격 속도 +8%|ry ik book
+태종 이방원|4|조|S|정도전+황희+척준경|조선의 기틀을 잡은 왕|하여가: 라운드마다 다른 아군 1명의 공격력 30%를 빌려 씀. 8회마다 1명에게 700% 피해|kr ik sword
+백두산 호랑이 김종서|4|조|L|윤관+김종서+박서|여진이 두려워한 대호|큰 칼 짚고: 8회마다 반경 160에 450% 피해. 기마 적은 1초 공포|rk fur sword
+집현전 성삼문|4|조|M|이황+성삼문+왕인|훈민정음을 도운 학사|해례: 9회마다 반경 180에 400% 피해. 아군 스킬 피해 +10%|by samo brush
+자격루 장영실|4|조|U|이천+장영실+솔거|물시계를 완성한 과학자|자격루: 12초마다 3초간 아군 공격 속도 +45%|ty samo gear
+성종|4|조|E|이황+안견+을파소|경국대전을 펴낸 왕|경국대전: 라운드마다 엽전 15냥. 소환의 안흔함 이상 확률 1.5배|rb ik book
+율도국 홍길동|4|조|S|홍길동+임꺽정+온달|소설 속의 영웅|여덟 길동: 10초마다 4초간 분신 7명이 각 30% 피해로 공격|by straw dual
+통제사 이순신|4|왜|C|전라좌수사 이순신+최무선+김시민|삼도수군통제사|학익진: 7회마다 대상을 둘러싼 포탄 6발, 각 150%|by helm sword
+행주 권율|4|왜|C|권율+이종무+박서|행주산성의 도원수|행주대첩: 반경 120 폭발. 적이 60명 이상이면 공격 속도 +50%|rk helm cannon
+홍의장군 곽재우|4|왜|S|정기룡+곽재우+관창|하늘이 내린 장군|정암진 매복: 8회마다 모퉁이 네 곳에 400% 피해|ry helm sword
+징비록 류성룡|4|왜|U|류성룡+허준+문익점|전란을 기록한 재상|징비: 적이 50명을 넘으면 아군 공격력 +25%, 평소에는 +12%|wr gat brush
+승병대장 사명대사|4|왜|T|서산대사+사명대사+김윤후|포로를 데려온 승장|사명의 담판: 9회마다 반경 180에 350% 피해, 1.3초 정지|ry bald spear
+광해군|4|왜|E|이이+서희+장금|실리를 택한 임금|중립 외교: 라운드마다 엽전 12냥. 5라운드마다 천거패 1개|rp ik coin
+효종|4|후|A|임경업+이종무+이사부|북벌을 꿈꾼 임금|북벌: 병자호란부터 모든 적에게 피해 +50%. 10회마다 1명에게 900% 피해|gr ik bow
+정조|4|후|A|박지원+김정호+장금|규장각의 임금|마흔아홉 발: 50발마다 49발은 130% 피해, 마지막 1발은 일부러 빗나감|rk ik bow
+화성 정약용|4|후|C|정약용+장영실+담징|화성을 설계한 학자|거중기: 9회마다 바위를 떨어뜨려 반경 140에 500% 피해, 1초 기절|yb jeongja gear
+영조|4|후|U|신윤복+황희+을파소|탕평의 임금|탕평책: 무예, 학문, 화약 아군 수가 비슷할수록 공격력 증가 (최대 +24%)|py ik staff
+대동여지도 김정호|4|후|U|안용복+김정호+혜초|대동여지도를 완성한 이|대동여지도: 아군 사거리 +35. 가장 앞선 적이 받는 피해 +20%|wy gat map
+안중근|4|근|B|신돌석+서희+이사부|대한의군 참모중장|동양평화론: 보스 피해 +100%. 7회마다 체력이 가장 많은 적에게 700% 피해|kw hair gun
+유관순|4|근|U|신사임당+논개+장금|만세 운동의 학생|태극기: 아군 공격 속도 +18%. 8회마다 반경 220의 적 0.7초 기절|wk braid flag
+홍범도|4|근|G|정문부+사명대사+김윤후|포수 출신 독립군|백두산 포수: 15% 확률로 3배 피해. 10회마다 반경 140에 350% 피해|nk fur gun
+김좌진|4|근|G|신돌석+임꺽정+척준경|북로군정서 사령관|매복 지휘: 모퉁이를 도는 적에게 피해 +70%. 보스 피해 +30%|nk cap2 gun
+안창호|4|근|U|정약용+성삼문+왕인|흥사단을 세운 도산|무실역행: 아군 공격력 +12%. 희귀함 이하 아군은 +30%|ew hair book
+윤봉길|4|근|C|전봉준+논개+담징|훙커우의 의사|훙커우 의거: 20초마다 반경 130에 900% 피해. 보스에게 2배|kb hair bomb`;
+const PAL={r:'#c23a2c',b:'#2f5f9e',g:'#3c8560',y:'#e6ac30',w:'#f4efe2',k:'#33333f',p:'#7a4f96',n:'#85603c',e:'#96969e',i:'#e492a8',t:'#2c8f8a',o:'#d98032'};
 const U={};
-// look: [옷, 깃/띠, 모자, 무기, 수염]  s: k=화력계수 cd=공속 r=사거리 sp=폭발반경 n=동시타격 slow/stun/boss/atk/spd/gold
-function u(id,g,t,look,rec,s,sk,txt){U[id]={id,g,t,look,rec,sk,txt,...{k:1,cd:1,r:210},...s}}
-u('농민',0,'w',['#e9dfc8','#8a6b42','band','hoe'],0,{r:170,k:1.1},0,'평소에는 밭을 갈고, 나라가 위태로우면 성을 지켰다.');
-u('창병',0,'w',['#3f6fa3','#22364f','jeon','spear'],0,{r:190},0,'긴 창으로 기병을 막아 서는 보병.');
-u('검수',0,'w',['#b5413a','#47201e','jeon','sword'],0,{r:160,k:1.25,cd:.7},0,'칼을 들고 가장 앞줄에 서는 병사.');
-u('궁수',0,'w',['#4f8a5b','#264a30','jeon','bow'],0,{r:280,k:.85,cd:.9},0,'활은 오랫동안 한반도 군대의 주력 무기였다.');
-u('기마병',0,'w',['#8a5a34','#f0c060','helm','spear'],0,{r:200,cd:.8},0,'말 위에서 활과 창을 다루던 정예병.');
-u('승려',0,'s',['#9a9aa2','#b5532f','bald','staff'],0,{r:220,k:.8,slow:.15},0,'전란 때면 승병이 되어 싸우기도 했다.');
-u('선비',0,'s',['#f7f4ea','#5b6b78','gat','book'],0,{r:240,k:.9,sp:45},0,'글을 읽는 사람. 의병을 일으킨 이도 많았다.');
-u('의원',0,'s',['#d9c6ec','#73539a','samo','bowl'],0,{r:200,k:.6,spd:.05},0,'병든 이를 고치고 부상병을 돌보았다.');
-
-u('온달',1,'w',['#7a5a3a','#d9442f','feather','sword'],['농민','검수'],{k:1.15,cd:.8,stun:.08},0,'고구려 평원왕의 사위. 신라에 빼앗긴 땅을 되찾으려 나섰다가 아단성에서 전사했다.');
-u('관창',1,'w',['#f0b93a','#a33a6b','feather','spear'],['창병','기마병'],{k:1.2,cd:.6,r:200},0,'신라의 화랑. 열여섯에 황산벌에서 홀로 백제 진영에 뛰어들었다.');
-u('원효',1,'s',['#8a8f98','#d98032','bald','staff'],['승려','선비'],{k:.8,slow:.25,sp:60},0,'신라의 승려. 모든 것은 마음에 달렸다는 깨달음을 백성에게 쉬운 노래로 전했다.');
-u('장금',1,'s',['#4fae9b','#f3d9dc','bun','bowl'],['의원','농민'],{k:.55,spd:.1,atk:.05},0,'중종의 병을 돌본 의녀. 이름이 『중종실록』에 여러 번 나온다.');
-u('우륵',1,'s',['#6a8fc9','#f7f4ea','topknot','zither'],['선비','농민'],{k:.6,slow:.3,n:3,r:240},0,'가야금 열두 곡을 지은 가야의 악사. 신라로 가서 음악을 이어 갔다.');
-u('최무선',1,'f',['#5b4a7a','#f0b93a','samo','cannon'],['선비','궁수'],{k:.75,sp:80,cd:1.5,r:270},0,'고려에서 화약 제조에 성공하고 화통도감을 세워 진포에서 왜구의 배를 불태웠다.');
-u('사명대사',1,'s',['#8c8c94','#c23a2c','bald','spear'],['승려','창병'],{k:1,sp:50,stun:.06},0,'임진왜란의 승병장. 전쟁 뒤 일본에 건너가 포로 송환을 교섭했다.');
-u('장보고',1,'w',['#2d6f9e','#ffd36b','helm','bow'],['궁수','농민'],{k:.85,r:300,n:2,gold:3},0,'완도에 청해진을 세워 해적을 몰아내고 바다 무역을 이끌었다.');
-u('척준경',1,'w',['#3b3b46','#d9442f','helm','dual'],['검수','기마병'],{k:1.45,cd:.5,r:160},0,'고려의 무신. 윤관의 여진 정벌에서 용맹으로 이름을 떨쳤다.');
-u('허준',1,'s',['#d2584a','#f7f4ea','samo','book'],['의원','선비'],{k:.6,atk:.1},0,'『동의보감』을 완성해 백성이 약재를 쉽게 구하도록 도왔다.');
-
-u('김유신',2,'w',['#c9a13c','#7b2f8a','helm','sword'],['관창','원효','검수'],{k:1.2,cd:.7,boss:.5},0,'신라의 삼국 통일을 이끈 장군. 훗날 흥무대왕으로 추존되었다.');
-u('계백',2,'w',['#8c2f2a','#2b2b33','helm','dual'],['관창','척준경','농민'],{k:1.55,cd:.45,r:180},0,'결사대 오천을 이끌고 황산벌에서 신라 대군과 맞선 백제의 장군.');
-u('강감찬',2,'w',['#2f6d5d','#f0c060','samo','sword'],['척준경','우륵','선비'],{k:.95,sp:80,slow:.25},0,'1019년 귀주에서 거란의 대군을 크게 무찔렀다.');
-u('을지문덕',2,'s',['#4b6d99','#e9dfc8','feather','brush'],['온달','우륵','선비'],{k:.75,sp:95,slow:.4,r:250},0,'적장 우중문에게 시를 보내 조롱하고, 살수에서 수나라 군대를 무너뜨렸다.');
-u('양만춘',2,'w',['#6b7f3a','#e3c27a','helm','bow'],['온달','장보고','궁수'],{k:1.15,r:340,boss:.6},0,'안시성을 지켜 당 태종의 군대를 물러가게 한 성주. 이름은 후대 기록에 전한다.');
-u('최영',2,'w',['#e8e2d4','#b5413a','helm','spear'],['최무선','척준경','창병'],{k:1.3,cd:.7,n:2},0,'홍산에서 왜구를 물리친 고려의 명장. “황금 보기를 돌같이 하라”는 가르침으로 유명하다.');
-u('서산대사',2,'s',['#a3743e','#e9dfc8','bald','staff'],['사명대사','원효','승려'],{k:.85,sp:70,stun:.12},0,'일흔이 넘은 나이에 전국의 승려에게 격문을 돌려 승병을 일으켰다.');
-u('장영실',2,'f',['#47749a','#e9dfc8','samo','gear'],['최무선','우륵','농민'],{k:.7,sp:85,spd:.15},0,'노비 출신으로 벼슬에 올라 자동 물시계 자격루를 만들었다.');
-u('권율',2,'f',['#a23a2e','#f0c060','helm','cannon'],['최무선','사명대사','창병'],{k:.95,sp:100,cd:1.3,r:280},0,'행주산성에서 적은 병력으로 일본군을 물리쳤다.');
-u('곽재우',2,'w',['#dd2f27','#fff3e0','helm','sword'],['사명대사','장보고','기마병'],{k:1.35,cd:.55,stun:.07,r:230},0,'붉은 옷을 입어 홍의장군이라 불린 의병장.');
-u('김만덕',2,'s',['#3c9a86','#ffd36b','bun','coin'],['장금','장보고','농민'],{k:.6,n:3,gold:14},0,'제주의 큰 상인. 흉년이 들자 재산을 풀어 굶주린 사람들을 살렸다.');
-u('정약용',2,'s',['#e8e4da','#2f5d8a','jeongja','book'],['허준','최무선','선비'],{k:.75,sp:80,atk:.18},0,'거중기를 고안해 수원 화성 공사를 도왔고 『목민심서』를 썼다.');
-u('신사임당',2,'s',['#e79aa6','#4a7d5c','bun','brush'],['장금','허준','선비'],{k:.65,slow:.3,n:3,atk:.1,spd:.08},0,'풀과 벌레 그림으로 이름난 조선의 예술가.');
-
-u('광개토대왕',3,'w',['#b8322a','#ffc83d','crown','sword'],['을지문덕','양만춘','온달'],{k:1.2,cd:.6,sp:60,r:240},{nm:'만주 정벌',ev:9,m:5,rad:180},'고구려의 영토를 크게 넓혔다. 아들 장수왕이 세운 비석이 지금도 남아 있다.');
-u('문무왕',3,'w',['#2b6f8f','#ffc83d','crown','sword'],['김유신','계백','관창'],{k:1.1,boss:.8,atk:.15},{nm:'해룡의 가호',ev:10,m:4,rad:200,slow:.5},'삼국 통일을 이루었다. 죽어서 용이 되어 나라를 지키겠다며 동해에 묻혔다고 전한다.');
-u('대조영',3,'w',['#4a3a6b','#f0c060','helm','spear'],['양만춘','계백','척준경'],{k:1.35,cd:.6,n:3},{nm:'천문령 돌파',ev:8,m:5,rad:150,stun:.8},'천문령에서 추격군을 물리치고 698년 발해를 세웠다.');
-u('왕건',3,'w',['#c98a2b','#7a1f1c','ik','bow'],['강감찬','최영','장보고'],{k:1,r:320,n:3,atk:.12,gold:10},{nm:'삼한 일통',ev:10,m:4,rad:200},'호족을 아우르며 고려를 세우고 936년 후삼국을 통일했다.');
-u('세종대왕',3,'s',['#d2261f','#ffc83d','ik','book'],['장영실','정약용','우륵'],{k:.75,sp:90,atk:.3,spd:.15},{nm:'용비어천가',ev:10,m:4,rad:220,slow:.5},'백성을 위해 새 글자 훈민정음을 만들고 1446년에 반포했다.');
-u('이순신',3,'f',['#2c4f8f','#e3e3e8','helm','sword'],['권율','장영실','최무선'],{k:1,sp:110,r:300,boss:.4},{nm:'학익진',ev:7,m:4.5,rad:200},'한산도에서 학이 날개를 편 모양의 진법으로 일본 수군을 무찔렀다.');
-u('홍범도',3,'f',['#6a5a3c','#2b2b2b','fur','gun'],['곽재우','서산대사','장보고'],{k:1.45,cd:.5,r:320},{nm:'봉오동 매복',ev:10,m:6,rad:140,stun:1},'포수 출신의 독립군 대장. 1920년 봉오동에서 일본군을 물리쳤다.');
-u('안중근',3,'f',['#30343d','#e9e4da','hair','gun'],['양만춘','곽재우','사명대사'],{k:1.25,cd:.9,r:360,boss:1.6},{nm:'하얼빈의 일곱 발',ev:7,m:7,rad:60},'1909년 하얼빈에서 이토 히로부미를 쏘았고, 옥중에서 『동양평화론』을 썼다.');
-u('유관순',3,'s',['#f7f4ea','#22252b','braid','flag'],['신사임당','김만덕','장금'],{k:.7,sp:110,spd:.25,atk:.1},{nm:'아우내의 함성',ev:8,m:3.5,rad:240,stun:.7},'1919년 아우내 장터에서 만세 운동을 이끌고 옥에서도 만세를 외쳤다.');
-u('정조',3,'s',['#b3201d','#ffc83d','ik','bow'],['정약용','신사임당','허준'],{k:1.05,r:320,n:3,atk:.22},{nm:'장용영 행차',ev:9,m:4,rad:180},'규장각을 세우고 수원 화성을 쌓았다. 활 솜씨도 뛰어났다.');
-
-u('단군왕검',4,'s',['#f7f4ea','#2fa58e','crown','staff'],['대조영','홍범도','서산대사'],{k:1,sp:130,r:330,atk:.35},{nm:'홍익인간',ev:7,m:4,rad:9999,slow:.4},'고조선을 세웠다고 전하는 첫 임금. 널리 사람을 이롭게 한다는 뜻을 남겼다.');
-u('동명성왕 주몽',4,'w',['#e0a52f','#a3261f','feather','bow'],['광개토대왕','문무왕','양만춘'],{k:1.15,cd:.4,r:400,n:4},{nm:'백발백중',ev:12,m:5,rad:240},'활을 잘 쏘아 주몽이라 불렸다. 고구려를 세운 임금이다.');
-u('거북선 이순신',4,'f',['#1f3f7d','#ffc83d','helm','turtle'],['이순신','왕건','권율'],{k:1.1,sp:140,r:360,boss:.6},{nm:'신에게는 아직 열두 척이',ev:6,m:5,rad:300,stun:.6},'명량에서 열세 척으로 백 척이 넘는 일본 함대를 막아 냈다.');
-u('훈민정음 세종',4,'s',['#e02a20','#fff3e0','myeon','book'],['세종대왕','정조','장영실'],{k:.8,sp:120,r:340,atk:.6,spd:.3},{nm:'나랏말싸미',ev:7,m:4,rad:9999,stun:.5},'글을 몰라 억울한 백성이 없기를 바라며 스물여덟 글자를 지었다.');
-u('백범 김구',4,'f',['#e9e4da','#2b2b2b','glasses','flag'],['안중근','유관순','곽재우'],{k:1.3,cd:.6,r:360,boss:1.2,spd:.2},{nm:'대한 독립 만세',ev:9,m:5,rad:9999},'대한민국 임시정부를 이끌었다. 가장 바란 것은 높은 문화의 힘이었다.');
-
-const IDS=Object.keys(U), BYG=GRADE.map((_,g)=>IDS.filter(i=>U[i].g===g));
-// 시대: 이름, 연도, 적 이름, 적 모습, 보스, 보스 모습, 역사 한 줄
+DATA.split('\n').forEach(l=>{const[id,g,era,role,rec,who,sk,lk]=l.split('|'),[c,hat,wp]=lk.split(' '),R=ROLE[role];
+ U[id]={id,g:+g,era,role,rec:rec?rec.split('+'):null,who,sk:sk.slice(0,sk.indexOf(':')),txt:sk.slice(sk.indexOf(':')+1).trim(),look:[PAL[c[0]],PAL[c[1]],hat,wp],t:R[1],k:R[2],cd:R[3],r:R[4]}});
+const IDS=Object.keys(U), BYG=GRADE.map((_,g)=>IDS.filter(i=>U[i].g===g)), UP={};
+IDS.forEach(i=>new Set(U[i].rec||[]).forEach(r=>(UP[r]=UP[r]||[]).push(i)));
+const LEAF={};const leaf=i=>LEAF[i]||(LEAF[i]=U[i].rec?U[i].rec.reduce((s,r)=>s+leaf(r),0):1);
+const SYN={구:[[3,'무예 공격력 +10%'],[6,'무예 공격력 +25%']],백:[[3,'10% 확률로 2배 피해'],[5,'20% 확률로 2배 피해']],신:[[3,'보스 피해 +12%'],[6,'보스 피해 +30%']],남:[[2,'아군 사거리 +15'],[4,'아군 사거리 +35']],고:[[3,'적 저항 25% 감소'],[6,'적 저항 50% 감소']],조:[[3,'학문 공격력 +10%'],[6,'학문 공격력 +25%']],왜:[[3,'화약 공격력 +12%'],[6,'화약 공격력 +30%']],후:[[3,'라운드마다 5냥'],[5,'라운드마다 12냥']],근:[[3,'공격 속도 +8%'],[5,'공격 속도 +20%']]};
+const TYPE=['보병','기마','밀집','중갑','보스'], THINT=['','무예에 약함','화약에 약함','학문에 약하고 무예에 강함',''];
+// 시대, 연도, 적 외형, 보스, 보스 외형, 설명, 보스 능력, 숙적 판별
+const has=(...a)=>i=>a.some(x=>i.includes(x));
 const ERA=[
- ['수나라 침공','612년','수나라 군사',['#5c7f4a','#2e4426','jeon','spear'],'우중문',['#3f6b2f','#ffd36b','helm','sword'],'수 양제가 백만이 넘는 대군을 일으켰다. 고구려는 살수에서 이를 무너뜨렸다.'],
- ['당나라 침공','645년','당나라 군사',['#b98a2f','#5c3a12','helm','sword'],'당 태종 이세민',['#e0b32e','#8c1f1f','ik','sword'],'당 태종이 직접 나섰지만 안시성을 넘지 못했다.'],
- ['거란 침입','1018년','거란 기병',['#6a4a7a','#2b1c33','fur','bow'],'소배압',['#4a2f63','#f0c060','fur','sword'],'10만 거란군은 이듬해 귀주에서 크게 패해 돌아갔다.'],
- ['몽골 침입','1231년','몽골 기병',['#4f6f8c','#20303f','fur','bow'],'살리타',['#2f4f70','#ffc83d','fur','sword'],'고려는 강화도로 도읍을 옮기고 오래 항쟁했다. 살리타는 처인성에서 쓰러졌다.'],
- ['왜구의 침탈','1380년','왜구',['#d8c9a8','#6b2f2f','topknot','sword'],'아지발도',['#e8e8ee','#d9442f','kabuto','sword'],'진포에서 배를 잃은 왜구가 내륙을 휩쓸자, 이성계가 황산에서 막아섰다.'],
- ['임진왜란','1592년','왜군 조총병',['#3a3a45','#c23a2c','kasa','gun'],'고니시 유키나가',['#23232b','#ffc83d','kabuto','sword'],'수군과 의병, 승병이 일어나 나라를 지켰다.'],
- ['병자호란','1636년','청나라 팔기군',['#d8d8e0','#3a5fa0','qing','bow'],'홍타이지',['#f0c02e','#23598c','qing','sword'],'인조는 남한산성에서 47일을 버텼으나 끝내 항복했다.'],
- ['국권 침탈','1905년','일본 헌병',['#7c7350','#9c2b24','cap','gun'],'이토 히로부미',['#1f2026','#e9e4da','tophat','cane'],'을사늑약으로 외교권을 빼앗겼다. 그러나 사람들은 멈추지 않았다.']
+ ['수나라 침공','612년',['#5c7f4a','#2e4426','jeon','spear'],'우중문',['#3f6b2f','#ffd36b','helm','sword'],'수 양제가 백만이 넘는 대군을 일으켰다. 고구려는 살수에서 이를 무너뜨렸다.','체력이 절반이 되면 5초간 빨라집니다',has('을지문덕')],
+ ['당나라 침공','645년',['#b98a2f','#5c3a12','helm','sword'],'당 태종 이세민',['#e0b32e','#8c1f1f','ik','sword'],'당 태종이 직접 나섰지만 안시성을 넘지 못했다.','15초마다 유닛 1명을 3초간 멈춥니다',has('양만춘','연개소문','대조영','장문휴','대무예')],
+ ['거란 침입','1018년',['#6a4a7a','#2b1c33','fur','bow'],'소배압',['#4a2f63','#f0c060','fur','sword'],'10만 거란군은 이듬해 귀주에서 크게 패해 돌아갔다.','15초마다 기병 5명을 부릅니다',has('강감찬','서희','양규')],
+ ['몽골 침입','1231년',['#4f6f8c','#20303f','fur','bow'],'살리타',['#2f4f70','#ffc83d','fur','sword'],'고려는 강화도로 도읍을 옮기고 오래 항쟁했다. 살리타는 처인성에서 쓰러졌다.','둔화에 걸리지 않습니다',has('김윤후','박서')],
+ ['왜구의 침탈','1380년',['#d8c9a8','#6b2f2f','topknot','sword'],'아지발도',['#e8e8ee','#d9442f','kabuto','sword'],'진포에서 배를 잃은 왜구가 내륙을 휩쓸자, 이성계가 황산에서 막아섰다.','20초간 갑옷이 피해를 30% 줄입니다',has('최영','최무선','정지')],
+ ['임진왜란','1592년',['#3a3a45','#c23a2c','kasa','gun'],'고니시 유키나가',['#23232b','#ffc83d','kabuto','sword'],'수군과 의병, 승병이 일어나 나라를 지켰다.','12초마다 유닛 2명을 2초간 멈춥니다',i=>i.includes('이순신')||U[i].era==='왜'&&i!=='임경업'],
+ ['병자호란','1636년',['#d8d8e0','#3a5fa0','qing','bow'],'홍타이지',['#f0c02e','#23598c','qing','sword'],'인조는 남한산성에서 47일을 버텼으나 끝내 항복했다.','호위가 살아 있으면 피해를 40% 덜 받습니다',has('임경업','효종')],
+ ['국권 침탈','1905년',['#7c7350','#9c2b24','cap','gun'],'이토 히로부미',['#1f2026','#e9e4da','tophat','cane'],'을사늑약으로 외교권을 빼앗겼다. 그러나 사람들은 멈추지 않았다.','15초마다 5초간 아군 강화를 모두 끕니다',i=>U[i].era==='근']
 ];
-const MAX=100, ROUNDS=40, DIFF={쉬움:.6,보통:1,어려움:1.6};
-const COST={sum:20,exam:50};
+const MAX=100, ROUNDS=40, DIFF={쉬움:.6,보통:1,어려움:1.45}, BAL={hp:34,g:1.165,g2:.985,boss:8};
 
-/* ===== 게임 상태와 규칙 ===== */
-const S=720, M0=120, C=80, N=6, TR=60; // 판 크기, 마당 시작, 칸, 칸수, 길 중심
-const PL=(S-2*TR)*4;
-let G=null, uid=0;
+/* ===== 상태 ===== */
+const S=720, M0=120, C=80, N=6, TR=60, LEN=S-2*TR, PL=LEN*4;
+let G=null, uid=0, dirty=true, sel=null;
 const store={get(k){try{return JSON.parse(localStorage.getItem('hrd_'+k))}catch(e){return null}},set(k,v){try{localStorage.setItem('hrd_'+k,JSON.stringify(v))}catch(e){}}};
-let seen=new Set(store.get('seen')||[]);
+let seen=new Set((store.get('seen')||[]).filter(i=>U[i]));
 function newGame(diff,sv){
- G={diff,round:0,t:12,gold:140,tok:1,up:{w:0,s:0,f:0},units:[],mobs:[],shots:[],fx:[],spawn:0,spT:0,boss:null,over:0,endless:false,pin:null,time:0,auraT:0,kills:0};
- if(sv){Object.assign(G,{round:sv.round-1,gold:sv.gold,tok:sv.tok,up:sv.up,pin:sv.pin,endless:sv.endless,kills:sv.kills||0,t:5});sv.units.forEach(([i,c])=>U[i]&&addUnit(i,c))}
-}
+ G={diff,round:0,t:12,gold:140,frac:0,tok:1,exams:0,up:{w:0,s:0,f:0},units:[],mobs:[],shots:[],fx:[],zones:[],later:[],spawn:0,spT:0,boss:null,over:0,pin:null,time:0,rt:0,auT:0,kills:0,cn:{},er:{},hst:[0,0],off:0,bt:0};
+ if(sv){Object.assign(G,{round:sv.round-1,gold:sv.gold,tok:sv.tok,up:sv.up,exams:sv.exams||0,pin:U[sv.pin]?sv.pin:null,kills:sv.kills||0,t:5});sv.units.forEach(([i,c,k,r0,mr])=>{if(U[i]){const v=addUnit(i,c);Object.assign(v,{k:k||0,r0:r0||0,mr:mr||0})}})}
+ recalc()}
 const cellXY=c=>[M0+(c%N+.5)*C,M0+((c/N|0)+.5)*C];
+const ring=c=>{const x=c%N,y=c/N|0;return Math.min(x,y,N-1-x,N-1-y)};
 const ORDER=[...Array(N*N).keys()].sort((a,b)=>ring(a)-ring(b)||a-b);
-function ring(c){const x=c%N,y=c/N|0;return Math.min(x,y,N-1-x,N-1-y)}
-const unitAt=c=>G.units.find(v=>v.c===c);
-const freeCell=()=>ORDER.find(c=>!unitAt(c));
+const unitAt=c=>G.units.find(v=>v.c===c), freeCell=()=>ORDER.find(c=>!unitAt(c)), pick=a=>a[Math.random()*a.length|0];
+const gain=n=>{if(cn('의천')&&n>0){G.frac+=n*.1;const k=G.frac|0;G.frac-=k;n+=k}G.gold+=n};
 function addUnit(id,c){
- if(c===undefined)c=freeCell(); if(c===undefined)return null;
- const v={id,c,uid:++uid,cd:Math.random()*.5,hits:0,atk:1,spd:1,face:1,act:0,born:G.time}; G.units.push(v);
- if(!seen.has(id)){seen.add(id);store.set('seen',[...seen])}
- G.auraT=0; return v}
-const pick=a=>a[Math.random()*a.length|0];
-function summon(){
- if(G.gold<COST.sum)return say('엽전이 모자랍니다'); if(freeCell()===undefined)return say('마당이 가득 찼습니다');
- G.gold-=COST.sum; const r=Math.random(), g=r<.01?2:r<.1?1:0, v=addUnit(pick(BYG[g])); born(v)}
-function exam(){
- if(G.gold<COST.exam)return say('엽전이 모자랍니다'); if(freeCell()===undefined)return say('마당이 가득 찼습니다');
- G.gold-=COST.exam; const r=Math.random(), g=r<.02?3:r<.15?2:r<.6?1:0;
- say(['낙방! 백성으로 돌아왔습니다','병과 급제!','을과 급제!','장원 급제!'][g]); born(addUnit(pick(BYG[g])))}
+ if(c===undefined)c=freeCell();if(c===undefined)return null;
+ const q=U[id],v={id,c,uid:++uid,cd:Math.random()*.5,hits:0,k:0,rh:0,r0:G.round,mr:G.round,mvT:0,clT:0,tk:0,off:0,a:1,s:1,rng:q.r,face:1,act:0,born:G.time,dealt:0};
+ G.units.push(v);if(!seen.has(id)){seen.add(id);if(!G.sim)store.set('seen',[...seen])}
+ G.auT=0;return v}
+function drop(v){near(v).forEach(w=>{if(w.id==='성삼문')w.oath=G.round});G.units=G.units.filter(x=>x!==v);G.auT=0}
+function moveTo(v,c){if(v.c===c)return;const o=unitAt(c);if(o)moved(o,v.c);moved(v,c);G.auT=0}
+function moved(v,c){v.c=c;v.mr=G.round;FX[v.id].moved?.(v)}
 function born(v){if(!v)return;const[x,y]=cellXY(v.c),g=U[v.id].g;G.fx.push({k:'ring',x,y,r:50+g*25,c:GC[g],t:.5,T:.5});
- if(g>1)say(`${GRADE[g]} ${v.id} 등장!`);snd(g>1?'big':'pop')}
-const upCost=k=>40+G.up[k]*25;
-function upgrade(k){const c=upCost(k);if(G.gold<c)return say('엽전이 모자랍니다');G.gold-=c;G.up[k]++;snd('pop')}
-function findIng(rec,first){ // 재료가 모두 있으면 유닛 배열
- const used=[]; for(const i of rec){const v=(first&&first.id===i&&!used.includes(first))?first:G.units.find(x=>x.id===i&&!used.includes(x)); if(!v)return null; used.push(v)} return used}
-function combine(id,first){
- const ing=findIng(U[id].rec,first); if(!ing)return;
- const c=(first&&ing.includes(first)?first:ing[0]).c; G.units=G.units.filter(v=>!ing.includes(v));
- const v=addUnit(id,c); born(v); if(G.pin===id)G.pin=null; return v}
-const trio=v=>U[v.id].g<3?G.units.filter(x=>x.id===v.id):[];
-function merge3(v){const a=trio(v);if(a.length<3)return;const rm=[v,...a.filter(x=>x!==v)].slice(0,3);
- G.units=G.units.filter(x=>!rm.includes(x));const n=addUnit(pick(BYG[U[v.id].g+1]),v.c);born(n);return n}
-function sell(v){G.units=G.units.filter(x=>x!==v);G.gold+=SELL[U[v.id].g];G.auraT=0;snd('coin')}
-const ready=()=>IDS.filter(i=>U[i].rec&&findIng(U[i].rec)).sort((a,b)=>U[b].g-U[a].g);
-function missing(id){ // 목표까지 모자란 흔함 재료. 가진 유닛을 먼저 쓴다.
- const pool={},need={}; G.units.forEach(v=>pool[v.id]=(pool[v.id]||0)+1);
- (function go(i,top){if(!top&&pool[i]>0){pool[i]--;return} if(!U[i].rec){need[i]=(need[i]||0)+1;return} U[i].rec.forEach(r=>go(r))})(id,1); return need}
+ if(g>2)say(`${GRADE[g]} ${v.id} 등장!`);snd(g>2?'big':'pop')}
+const full=()=>freeCell()===undefined&&(say('마당이 가득 찼습니다'),true), poor=c=>G.gold<c&&(say('엽전이 모자랍니다'),true);
+const examCost=()=>50-10*((cn('이이')?1:0)+(cn('광종')?1:0));
+function summon(){if(poor(20)||full())return;G.gold-=20;const r=Math.random(),u=cn('성종')?1.5:1,g=r<.003*u?3:r<.02*u?2:r<.1*u?1:0;const v=addUnit(pick(BYG[g]));born(v);return v}
+function exam(){const c=examCost();if(poor(c)||full())return;G.gold-=c;G.exams++;
+ let r=Math.random(),g=r<.01?4:r<.07?3:r<.25?2:r<.6?1:0;if(cn('이이')&&G.exams%9===0)g=Math.max(3,g);
+ const v=addUnit(pick(BYG[g]));born(v);say(['낙방','병과 급제','을과 급제','갑과 급제','장원 급제'][g]+`! ${v.id}`);return v}
+const upCost=k=>Math.round((40+G.up[k]*25)*(cn('정약용')?.85:1));
+function upgrade(k){const c=upCost(k);if(poor(c))return;G.gold-=c;G.up[k]++;G.auT=0;snd('pop')}
+/* 조합: 목표에 묶인 재료는 다른 조합이 쓰지 않는다 */
+function take(pool,i){const k=pool.findIndex(v=>v.id===i);return k<0?null:pool.splice(k,1)[0]}
+function plan(id,units){const pool=[...units],need={},used=[];(function go(i,top){if(!top){const v=take(pool,i);if(v){used.push(v);return}}if(!U[i].rec){need[i]=(need[i]||0)+1;return}U[i].rec.forEach(r=>go(r))})(id,1);return{need,used,n:Object.values(need).reduce((a,b)=>a+b,0)}}
+const tree=id=>{const s=new Set;(function f(i){s.add(i);(U[i].rec||[]).forEach(f)})(id);return s};
+let T0=null;const pinTree=()=>G.pin?(T0&&T0.p===G.pin?T0.s:(T0={p:G.pin,s:tree(G.pin)}).s):null;
+function findIng(id,first){const t=pinTree(),rsv=t&&!t.has(id)?plan(G.pin,G.units).used:[],pool=G.units.filter(v=>!rsv.includes(v)),used=[];
+ if(first&&pool.includes(first)){pool.splice(pool.indexOf(first),1);pool.unshift(first)}
+ for(const i of U[id].rec){const v=take(pool,i);if(!v)return null;used.push(v)}return used}
+function combine(id,first){const ing=findIng(id,first);if(!ing)return;const c=(first&&ing.includes(first)?first:ing[0]).c;ing.forEach(drop);const v=addUnit(id,c);born(v);if(G.pin===id)G.pin=null;recalc();return v}
+const trio=v=>U[v.id].g<4?G.units.filter(x=>x.id===v.id):[];
+function merge3(v){const a=trio(v);if(a.length<3)return;[v,...a.filter(x=>x!==v)].slice(0,3).forEach(drop);const n=addUnit(pick(BYG[U[v.id].g+1]),v.c);born(n);return n}
+function sell(v){drop(v);G.gold+=SELL[U[v.id].g];snd('coin')}
+function ready(){const have=new Set(G.units.map(v=>v.id)),t=pinTree();return IDS.filter(i=>U[i].rec&&U[i].rec.every(r=>have.has(r))&&findIng(i)).sort((a,b)=>(t?t.has(b)-t.has(a):0)||U[b].g-U[a].g)}
+function suggest(skip){return IDS.filter(i=>U[i].g>1&&!skip.includes(i)).map(i=>({i,n:plan(i,G.units).n})).filter(x=>x.n>0&&x.n<leaf(x.i)).map(x=>({...x,p:1-x.n/leaf(x.i)})).sort((a,b)=>b.p*(1+U[b.i].g*.12)-a.p*(1+U[a.i].g*.12)).slice(0,5)}
 
-const isBoss=r=>r%5===0, eraOf=r=>Math.floor((r-1)/5)%ERA.length;
-function wave(r){const m=(r-1)%5, hp=BAL.hp*Math.pow(BAL.g,r-1)*Math.pow(BAL.g2,Math.max(0,r-10))*DIFF[G.diff];
- if(isBoss(r))return{n:10,hp:hp*.8,sp:70,boss:hp*BAL.boss,t:60,gap:.9};
- return[{n:28,hp,sp:72},{n:28,hp:hp*.75,sp:105,tag:'기병대'},{n:40,hp:hp*.7,sp:72,tag:'대군'},{n:18,hp:hp*1.7,sp:54,tag:'중장병'}][m]}
-const BAL={hp:34,g:1.165,g2:.985,boss:16};
-function nextRound(){
- if(G.round>=ROUNDS&&!G.endless){return}
- G.round++; const r=G.round,w=wave(r),e=ERA[eraOf(r)];
- G.w=w; G.t=w.t||24; G.spawn=w.n; G.gap=w.gap||16/w.n; G.spT=0;
- if(r>1)G.gold+=18+Math.floor(r/2)+goldAura();
- if(w.boss){spawnMob(w.boss,46,true);say(`${e[4]} 등장! 60초 안에 쓰러뜨리세요`,3);snd('boss')}
- else if((r-1)%5===0)say(`${e[1]} ${e[0]}|${e[6]}`,6); else if(w.tag)say(`${r}라운드 ${w.tag}`);
- saveRun(); dirty=true}
-function goldAura(){return G.units.reduce((a,v)=>a+(U[v.id].gold||0),0)}
-function saveRun(){if(!G.sim)store.set('run',{diff:G.diff,round:G.round,gold:G.gold,tok:G.tok,up:G.up,pin:G.pin,endless:G.endless,kills:G.kills,units:G.units.map(v=>[v.id,v.c])})}
-function spawnMob(hp,sp,boss){const m={hp,max:hp,sp,d:boss?0:-Math.random()*8,boss:!!boss,slow:0,slowT:0,stun:0,era:eraOf(G.round),x:0,y:0,o:(Math.random()-.5)*36};pos(m);G.mobs.push(m);if(boss)G.boss=m}
-function pos(m){const L=S-2*TR;let d=((m.d%PL)+PL)%PL,s=d/L|0,f=d-s*L,o=m.boss?0:m.o,a=TR+o,b=S-TR-o; // 반시계 방향
- if(s===0){m.x=a;m.y=TR+f}else if(s===1){m.x=TR+f;m.y=b}else if(s===2){m.x=b;m.y=S-TR-f}else{m.x=S-TR-f;m.y=a} m.dir=s===1?1:s===3?-1:(s===0?1:-1)}
-function auras(){for(const v of G.units){v.atk=1;v.spd=1}
- const done=new Set(); // 같은 인물의 오라는 겹치지 않는다. 오라는 마당 전체에 적용.
- for(const v of G.units){const q=U[v.id];if((!q.atk&&!q.spd)||done.has(v.id))continue;done.add(v.id);for(const w of G.units){w.atk+=q.atk||0;w.spd+=q.spd||0}}}
-const power=v=>{const q=U[v.id];return DPS[q.g]*q.k*v.atk*(1+.12*G.up[q.t])}; // 초당 피해(공속 제외)
-function hurt(m,d,q){if(m.dead)return;if(m.boss&&q&&q.boss)d*=1+q.boss;m.hp-=d;
- if(m.hp<=0){m.dead=true;G.kills++;G.gold+=m.boss?60:1;G.fx.push({k:'puff',x:m.x,y:m.y,t:.35,T:.35});
-  if(m.boss){G.boss=null;G.tok+=2;say('보스 격파! 엽전 60냥과 천거패 2개를 얻었습니다',3);snd('big');G.fx.push({k:'ring',x:m.x,y:m.y,r:160,c:'#ffc83d',t:.8,T:.8});dirty=true;if(G.round%5===0&&G.t>6)G.t=6;
-   if(G.round===ROUNDS&&!G.endless)finish(true)}}}
-function affect(m,slow,stun){if(slow){const s=m.boss?slow/2:slow;if(s>=m.slow||m.slowT<=0)m.slow=s;m.slowT=1.6}if(stun)m.stun=Math.max(m.stun,m.boss?stun/3:stun)}
-function blast(x,y,rad,d,q,slow,stun){for(const m of G.mobs)if(!m.dead&&Math.hypot(m.x-x,m.y-y)<=rad){affect(m,slow,stun);hurt(m,d,q)}}
-function hit(s){const q=s.q,m=s.m;if(q.sp){blast(s.x,s.y,q.sp,s.d*.62,q,q.slow,0);G.fx.push({k:'boom',x:s.x,y:s.y,r:q.sp,c:s.c,t:.25,T:.25})}
- else{affect(m,q.slow,0);hurt(m,s.d,q)} if(q.stun&&Math.random()<q.stun)affect(m,0,.7)}
+/* ===== 라운드 ===== */
+const isBoss=r=>r%5===0, eraOf=r=>Math.floor((Math.max(1,r)-1)/5)%ERA.length;
+function wave(r){const m=(r-1)%5,hp=BAL.hp*Math.pow(BAL.g,r-1)*Math.pow(BAL.g2,Math.max(0,r-10))*DIFF[G.diff];
+ return[{n:28,hp,sp:72},{n:28,hp:hp*.75,sp:105},{n:40,hp:hp*.7,sp:72},{n:18,hp:hp*1.7,sp:54},{n:10,hp:hp*.8,sp:70,boss:hp*BAL.boss,t:60,gap:.9}][m]}
+function nextRound(){if(G.round>=ROUNDS)return;
+ G.round++;const r=G.round,w=wave(r),e=ERA[eraOf(r)];G.w=w;G.t=w.t||24;G.rt=0;G.spawn=w.n;G.gap=w.gap||16/w.n;G.spT=0;recalc();
+ if(r>1){gain(18+(r>>1)+(syn('후')===2?12:syn('후')?5:0))}
+ [...G.units].forEach(v=>{v.rh=0;if(r>1)FX[v.id].rd?.(v)});
+ if(w.boss){const b=spawnMob(w.boss,46,4,true);G.bt=0;b.age=0;say(`${e[3]} 등장!|60초 안에 쓰러뜨리세요. ${e[6]}.`,5);snd('boss')}
+ else if((r-1)%5===0)say(`${e[1]} ${e[0]}|${e[5]}`,6);else say(`${r}라운드 ${TYPE[(r-1)%5]}: ${THINT[(r-1)%5]}`);
+ saveRun();dirty=true}
+function saveRun(){if(!G.sim)store.set('run2',{diff:G.diff,round:G.round,gold:G.gold,tok:G.tok,up:G.up,pin:G.pin,exams:G.exams,kills:G.kills,units:G.units.map(v=>[v.id,v.c,v.k,v.r0,v.mr])})}
+function spawnMob(hp,sp,tp,boss){const m={hp,max:hp,sp,tp,d:boss?0:-Math.random()*8,boss:!!boss,slow:0,slowT:0,stun:0,rev:0,ink:0,vu:0,vuT:0,lt:0,age:0,era:eraOf(G.round),x:0,y:0,o:(Math.random()-.5)*36,esc:isBoss(G.round)};pos(m);G.mobs.push(m);if(boss)G.boss=m;return m}
+function pos(m){let d=((m.d%PL)+PL)%PL,s=Math.min(3,d/LEN|0),f=d-s*LEN,o=m.boss?0:m.o,a=TR+o,b=S-TR-o;m.side=s;
+ if(s===0){m.x=a;m.y=TR+f}else if(s===1){m.x=TR+f;m.y=b}else if(s===2){m.x=b;m.y=S-TR-f}else{m.x=S-TR-f;m.y=a}m.dir=s===1?1:s===3?-1:s===0?1:-1}
+const at9=i=>{const q={d:i*PL/9,boss:1};pos(q);return[q.x,q.y]};
+
+/* ===== 강화 계산 ===== */
+const syn=e=>{const n=G.er[e]||0;return n>=SYN[e][1][0]?2:n>=SYN[e][0][0]?1:0};
+function recalc(){const c={},e={};for(const v of G.units){if(!c[v.id]){const a=U[v.id].era;if(a)e[a]=(e[a]||0)+1}c[v.id]=(c[v.id]||0)+1}
+ G.cn=c;if(c.문무왕)for(const k of['구','백','신'])e[k]=(e[k]||0)+1;G.er=e;
+ const ty={w:[0,.1,.25][syn('구')],s:[0,.1,.25][syn('조')],f:[0,.12,.3][syn('왜')]},rs=[0,15,35][syn('남')],ss=[0,.08,.2][syn('근')],on=G.off<=0;
+ for(const w of G.units){let a=ty[U[w.id].t],s=ss,r=rs,du=1;const done={};
+  if(on)for(const v of G.units){const f=FX[v.id];if(done[v.id]&&!f.adj)continue;done[v.id]=1;
+   if(f.A)a+=typeof f.A==='function'?f.A():f.A;if(f.S)s+=f.S;if(f.R)r+=f.R;
+   if(f.aura){const q=f.aura(v,w);if(q){a+=q[0]||0;s+=q[1]||0;r+=q[2]||0;du+=q[3]||0}}}
+  w.a=1+Math.min(1.5,a);w.s=Math.min(1,s);w.rng=U[w.id].r+r+(FX[w.id].rg?.(w)||0);w.du=du*(c.이황?1.2:1)}
+ G.res=(1-[0,.25,.5][syn('고')])*(c.공민왕?.5:1);G.crit=[0,.1,.2][syn('백')];G.bd=1+[0,.12,.3][syn('신')];G.skm=c['집현전 성삼문']?1.1:1}
+const base=v=>{const q=U[v.id];return DPS[q.g]*q.k*q.cd*v.a*(1+.12*G.up[q.t])};
+function power(v){let p=base(v)*(FX[v.id].am?.(v)??1);if(v.id==='태종 이방원'){if(!G.units.includes(v.bor))v.bor=G.units.filter(w=>w!==v&&w.id!==v.id).sort((a,b)=>base(b)-base(a))[0];if(v.bor)p+=base(v.bor)*.3}return p}
+const haste=(a,t)=>{G.hst=[a,t]}, speed1=v=>(1+v.s+(G.hst[1]>0?G.hst[0]:0))*(FX[v.id].sm?.(v)??1);
+
+/* ===== 전투 ===== */
+const dist=(v,m)=>{const[x,y]=cellXY(v.c);return Math.hypot(m.x-x,m.y-y)};
+const inR=v=>{const[x,y]=cellXY(v.c),r=v.rng;return G.mobs.filter(m=>!m.dead&&Math.hypot(m.x-x,m.y-y)<=r).sort((a,b)=>b.boss-a.boss||b.d-a.d)};
+const later=(t,f)=>G.later.push({t,f}), zone=(v,x,y,r,t,o)=>G.zones.push({v,x,y,r,t,...o});
+function hurt(m,d,v,link){if(m.dead||!(d>0))return;
+ if(v&&!link){const q=U[v.id],f=FX[v.id];let w=1;
+  if(m.tp===1&&q.t==='w')w=1.2+(f.weak||0);else if(m.tp===2&&q.t==='f')w=1.3;else if(m.tp===3){if(q.t==='w')w=f.pierce?1:1-.3*G.res;else if(q.t==='s')w=1.2+(f.weak||0)}
+  d*=w*(f.dm?.(v,m)??1);if(m.boss)d*=G.bd;if(ERA[m.era][7](v.id))d*=1.5;
+  if(G.crit&&chance(G.crit))d*=2;if(f.crit&&chance(f.crit[0]))d*=f.crit[1];
+  if(m.slowT>0&&cn('의상'))d*=1.1;if(m.ink>0&&q.t==='s')d*=1.1;if(m.vuT>0)d*=1+m.vu;if(m===G.front&&cn('대동여지도 김정호'))d*=1.2;
+  if(m.boss){if(m.era===4)d*=m.age<20?.7:1.2;if(m.era===6&&G.mobs.some(x=>x.esc&&!x.boss&&!x.dead))d*=.6}}
+ if(v)v.dealt+=Math.min(d,m.hp);m.hp-=d;
+ if(m.lt>0&&m.ln&&!link&&!m.ln.dead)hurt(m.ln,d*.3,v,1);
+ if(m.hp<=0){m.dead=true;G.kills++;gain(m.boss?60:1);G.fx.push({k:'puff',x:m.x,y:m.y,t:.35,T:.35});if(v&&G.units.includes(v))FX[v.id].kill?.(v,m);
+  if(m.slowT>0&&cn('월명사')&&G.zones.length<30)zone(null,m.x,m.y,45,2,{slow:.3});
+  if(m.boss)bossDown(m)}}
+function bossDown(m){G.boss=null;G.tok+=2;[...G.units].forEach(v=>FX[v.id].boss?.(v));say('보스 격파! 엽전 60냥과 천거패 2개를 얻었습니다',3);snd('big');G.fx.push({k:'ring',x:m.x,y:m.y,r:160,c:'#ffc83d',t:.8,T:.8});dirty=true;if(isBoss(G.round)&&G.t>6)G.t=6;if(G.round===ROUNDS)finish(true)}
+function affect(m,slow,stun,v,sd){const du=v?v.du||1:1;
+ if(slow&&!(m.boss&&m.era===3)){const s=Math.min(.6,m.boss?slow/2:slow);if(s>=m.slow||m.slowT<=0)m.slow=s;m.slowT=Math.max(m.slowT,(sd||1.6)*du)}
+ if(stun)m.stun=Math.max(m.stun,(m.boss?stun/3:stun)*du)}
+function blast(x,y,r,d,v,o={}){for(const m of [...G.mobs])if(!m.dead&&Math.hypot(m.x-x,m.y-y)<=r){affect(m,o.slow,o.stun,v,o.sd);if(o.rev)m.rev=Math.max(m.rev,m.boss?o.rev/3:o.rev);if(o.vu){m.vu=o.vu;m.vuT=3}if(o.burn)m.burn={d:d*o.burn,t:3,v};hurt(m,d,v)}}
+const ring1=(v,x,y,r)=>{if(G.fx.length<60)G.fx.push({k:'skill',x,y,r,c:GC[U[v.id].g],t:.5,T:.5})};
+function B(v,x,y,r,k,o){ring1(v,x,y,r);blast(x,y,r,power(v)*k*G.skm,v,o)}
+function X(v,m,k){if(m.dead)return;G.fx.push({k:'hit',x:m.x,y:m.y,r:24,c:GC[U[v.id].g],t:.25,T:.25});hurt(m,power(v)*k*G.skm,v)}
+function scatter(v,m,n,k,r){const a=inR(v);for(let i=0;i<n;i++){const p=a.length?pick(a):m;B(v,p.x+(Math.random()-.5)*50,p.y+(Math.random()-.5)*50,r,k,{burn:FX[v.id].burn})}}
+const splash=q=>FX[q.id].sp??({C:70,M:60}[q.role]||0);
+function hit(s){const v=s.v,q=U[v.id],f=FX[v.id],m=s.m,sp=splash(q);
+ if(sp){blast(s.x,s.y,sp,s.d*.62,v,{slow:f.slow,burn:f.burn});G.fx.push({k:'boom',x:s.x,y:s.y,r:sp,c:s.c,t:.25,T:.25})}
+ else{if(f.sr)blast(m.x,m.y,f.sr,0,v,{slow:f.slow});else affect(m,f.slow,0,v);hurt(m,s.d,v)}
+ const st=typeof f.stun==='function'?f.stun():f.stun;if(st&&chance(st[0]))affect(m,0,st[1],v);f.hit?.(v,m,s.d)}
 const SHOT={w:'#fff3e0',s:'#7ff0d8',f:'#ffb02e'};
-function step(dt){
- if(G.over)return; G.time+=dt; G.t-=dt;
- if(G.t<=0){if(G.boss&&isBoss(G.round))return finish(false,`${ERA[eraOf(G.round)][4]} 저지 실패`);if(G.round<ROUNDS||G.endless)nextRound();else G.t=0}
- if(G.spawn>0&&(G.spT-=dt)<=0){G.spT+=G.gap;G.spawn--;spawnMob(G.w.hp,G.w.sp)}
- if((G.auraT-=dt)<=0){auras();G.auraT=.5}
- for(const m of G.mobs){if(m.stun>0){m.stun-=dt;continue}if(m.slowT>0)m.slowT-=dt;m.d+=m.sp*dt*(m.slowT>0?1-Math.min(.6,m.slow):1);pos(m)}
- for(const v of G.units){if(v.act>0)v.act-=dt;if((v.cd-=dt)>0)continue;
-  const q=U[v.id],[x,y]=cellXY(v.c);let tg=[];
-  for(const m of G.mobs)if(!m.dead&&Math.hypot(m.x-x,m.y-y)<=q.r)tg.push(m);
-  if(!tg.length){v.cd=.1;continue}
-  tg.sort((a,b)=>b.boss-a.boss||b.d-a.d); v.cd=q.cd/v.spd; v.act=.18; v.face=tg[0].x<x?-1:1;
-  const n=q.n||1,d=power(v)*q.cd/(n>1?n*.75:1);
-  for(let i=0;i<Math.min(n,tg.length);i++)G.shots.push({x,y:y-14,m:tg[i],d,q,c:SHOT[q.t],sp:q.look[3]==='cannon'||q.look[3]==='turtle'?460:680});
-  if(q.sk&&++v.hits>=q.sk.ev){v.hits=0;const k=q.sk,a=k.rad>999,p=tg[0];blast(a?360:p.x,a?360:p.y,k.rad,power(v)*q.cd*k.m*(a?.5:1)*.6,q,k.slow,k.stun);
-   G.fx.push({k:'skill',x:a?360:p.x,y:a?360:p.y,r:a?420:k.rad,c:GC[q.g],t:.6,T:.6},{k:'text',x,y:y-44,s:k.nm,c:GC[q.g],t:1.1,T:1.1})}}
+function fire(v,m,d){const[x,y]=cellXY(v.c);G.shots.push({x,y:y-14,m,d,v,t:U[v.id].t,c:SHOT[U[v.id].t],sp:U[v.id].role==='C'?460:680})}
+function bossAct(dt){const b=G.boss;if(!b)return;G.bt+=dt;const e=b.era,each=s=>{if(G.bt>=s){G.bt-=s;return true}};
+ const jam=(n,t)=>{for(const v of [...G.units].filter(v=>!FX[v.id].firm).sort(()=>Math.random()-.5).slice(0,n)){v.off=t;const[x,y]=cellXY(v.c);G.fx.push({k:'ring',x,y,r:40,c:'#222',t:.6,T:.6})}};
+ if(e===0&&!b.dash&&b.hp<b.max/2){b.dash=1;b.dT=5}
+ if(e===1&&each(15))jam(1,3);if(e===2&&each(15))for(let i=0;i<5;i++)spawnMob(G.w.hp*.75,105,1);
+ if(e===5&&each(12))jam(2,2);if(e===7&&each(15)){G.off=5;G.auT=0;say('외교권 박탈: 아군 강화가 5초간 꺼집니다')}}
+function step(dt){if(G.over)return;G.time+=dt;G.t-=dt;G.rt+=dt;
+ if(G.t<=0){if(G.boss)return finish(false,`${ERA[G.boss.era][3]}을(를) 막지 못했습니다`);if(G.round<ROUNDS)nextRound();else G.t=0}
+ if(G.spawn>0&&(G.spT-=dt)<=0){G.spT+=G.gap;G.spawn--;spawnMob(G.w.hp,G.w.sp,isBoss(G.round)?0:(G.round-1)%5)}
+ if(G.off>0&&(G.off-=dt)<=0)G.auT=0;if(G.hst[1]>0)G.hst[1]-=dt;
+ if((G.auT-=dt)<=0){recalc();G.auT=.4;G.front=front()}
+ bossAct(dt);
+ const all=cn('팔만대장경 수기대사');
+ for(const m of G.mobs){m.age+=dt;if(m.ink>0)m.ink-=dt;if(m.vuT>0)m.vuT-=dt;if(m.lt>0)m.lt-=dt;if(all&&m.slowT<=.2)affect(m,.15,0);
+  if(m.burn){m.burn.t-=dt;hurt(m,m.burn.d*dt,m.burn.v,1);if(m.burn.t<=0)m.burn=null}
+  if(m.slowT>0)m.slowT-=dt;if(m.dT>0)m.dT-=dt;if(m.stun>0){m.stun-=dt;continue}
+  const q=m.sp*dt*(m.slowT>0?1-m.slow:1)*(m.dT>0?2:1);if(m.rev>0){m.rev-=dt;m.d=Math.max(0,m.d-q)}else m.d+=q;pos(m)}
+ for(const z of G.zones){z.t-=dt;for(const m of G.mobs)if(!m.dead&&Math.hypot(m.x-z.x,m.y-z.y)<z.r){if(z.slow)affect(m,z.slow,0,z.v,.3);if(z.stop&&!(m.boss&&z.t<2))m.stun=Math.max(m.stun,.1)}}G.zones=G.zones.filter(z=>z.t>0);
+ if(G.later.length){const l=G.later;G.later=[];for(const e of l)(e.t-=dt)<=0?e.f():G.later.push(e)}
+ for(const v of [...G.units]){const f=FX[v.id],q=U[v.id];if(v.act>0)v.act-=dt;if(v.mvT>0)v.mvT-=dt;if(v.clT>0)v.clT-=dt;if(v.off>0){v.off-=dt;continue}
+  if(f.tk&&(v.tk+=dt)>=f.tk[0]){if(f.tk[1](v)===false)v.tk=f.tk[0]-.5;else v.tk=0}
+  if((v.cd-=dt)>0)continue;const tg=inR(v);if(!tg.length){v.cd=.1;continue}
+  const m=tg[0],[x]=cellXY(v.c);v.cd=Math.max(.06,q.cd/speed1(v));v.act=.16;v.face=m.x<x?-1:1;
+  const n=f.n||1,d=power(v)/(n>1?n*.75:1);for(let i=0;i<Math.min(n,tg.length);i++)fire(v,tg[i],d);
+  if(f.cl&&v.clT>0)for(let i=0;i<f.cl[0];i++)fire(v,tg[i%tg.length],d*f.cl[1]);
+  v.hits++;v.rh++;if(f.ev&&v.hits%f.ev[0]===0){f.ev[1](v,m);if(q.g>3){const[a,b]=cellXY(v.c);G.fx.push({k:'text',x:a,y:b-44,s:q.sk,t:1.1,T:1.1})}}}
  for(const s of G.shots){const m=s.m,dx=m.x-s.x,dy=m.y-10-s.y,l=Math.hypot(dx,dy),z=s.sp*dt;s.a=Math.atan2(dy,dx);if(l<=z+6){s.x=m.x;s.y=m.y;s.done=1;hit(s)}else{s.x+=dx/l*z;s.y+=dy/l*z}}
- G.shots=G.shots.filter(s=>!s.done); G.mobs=G.mobs.filter(m=>!m.dead);
- for(const f of G.fx)f.t-=dt; G.fx=G.fx.filter(f=>f.t>0);
+ G.shots=G.shots.filter(s=>!s.done);G.mobs=G.mobs.filter(m=>!m.dead);for(const f of G.fx)f.t-=dt;G.fx=G.fx.filter(f=>f.t>0);
  if(!G.over&&G.mobs.length>=MAX)finish(false,'침략군이 성을 가득 메웠습니다')}
-function finish(win,why){G.over=win?1:-1;G.why=why;if(G.sim)return;const b=store.get('best')||{};if(!b[G.diff]||b[G.diff]<G.round)b[G.diff]=G.round;store.set('best',b);store.set('run',null);snd(win?'big':'boss');setTimeout(showStart,700)}
+function finish(win,why){if(G.over)return;G.over=win?1:-1;G.why=why;if(G.sim)return;const b=store.get('best2')||{};b[G.diff]=Math.max(b[G.diff]||0,win?41:G.round);store.set('best2',b);store.set('run2',null);snd(win?'big':'boss');setTimeout(showStart,700)}
+
+/* ===== 유닛별 스킬 =====
+ sp 범위, n 동시 공격, slow 둔화, sr 둔화 반경, stun [확률,초], ev [횟수,함수], tk [초,함수], rd 라운드 시작,
+ am/sm 자신의 공격력/속도 배수, dm 대상별 피해 배수, hit 명중 시, A/S/R 아군 전체 공격력/속도/사거리, aura 조건부 강화(adj: 중복 가능) */
+const cn=i=>G.cn[i]||0, crowd=()=>G.mobs.length, chance=p=>Math.random()<p, sum=(a,f)=>a.reduce((s,x)=>s+f(x),0);
+const near=v=>G.units.filter(w=>w!==v&&Math.abs(w.c%N-v.c%N)<2&&Math.abs((w.c/N|0)-(v.c/N|0))<2);
+const isNear=(v,w)=>v!==w&&Math.abs(w.c%N-v.c%N)<2&&Math.abs((w.c/N|0)-(v.c/N|0))<2;
+const MONK=['승려','혜초','담징','김윤후','원효','의상','일연','사명대사','월명사','의천','지눌','서산대사','화쟁국사 원효','팔만대장경 수기대사','승병대장 사명대사'];
+const CORNER=[[60,60],[60,660],[660,660],[660,60]], low=()=>sum(G.units,w=>U[w.id].g===0), per5=r=>Math.floor((r-1)/5);
+const front=()=>G.mobs.reduce((a,m)=>!m.dead&&(!a||m.d>a.d)?m:a,null);
+const FX={
+농민:{am:()=>1+Math.min(.2,.05*(cn('농민')-1))},창병:{dm:(v,m)=>m.tp===1?1.3:1},검수:{hit:(v,m,d)=>chance(.1)&&hurt(m,d,v)},
+궁수:{dm:(v,m)=>dist(v,m)>v.rng*2/3?1.2:1},기마병:{hit(v,m,d){m.seen=m.seen||new Set;if(!m.seen.has(v.uid)){m.seen.add(v.uid);hurt(m,d,v)}}},
+승려:{slow:.15},선비:{sp:45},의원:{adj:1,aura:(v,w)=>isNear(v,w)&&[0,.05]},장인:{sp:0,ev:[8,(v,m)=>B(v,m.x,m.y,50,2)]},
+온달:{stun:[.08,.7]},을파소:{rd:()=>gain(low()>=10?6:3)},담징:{hit:(v,m)=>{m.ink=3}},왕인:{adj:1,aura:(v,w)=>isNear(v,w)&&U[w.id].t==='s'&&[.12]},
+관창:{am:v=>near(v).length?1:1.3},사다함:{sm:()=>G.rt<8?1.4:1},이사부:{ev:[6,(v,m)=>B(v,m.x,m.y,60,0,{rev:1})]},우륵:{n:3,slow:.25},솔거:{stun:[.1,.8]},
+혜초:{am:v=>1+Math.min(.25,.01*(G.round-v.r0))},척준경:{hit(v,m){v.st=v.lm===m?Math.min(8,(v.st||0)+1):0;v.lm=m},sm:v=>1+.05*(v.st||0)},
+박서:{am:()=>crowd()>=50?1.3:1},김윤후:{dm:(v,m)=>m.boss?1.4:1},문익점:{rd:()=>gain(4)},장금:{S:.04},김시민:{am:v=>ring(v.c)?1:1.25},
+명림답부:{slow:.25,sr:100,dm:(v,m)=>m.slowT>0?1.08:1},밀우:{stun:()=>[crowd()>=60?.24:.12,1]},계백:{am:()=>1+.04*(crowd()/10|0)},흑치상지:{am:v=>v.rh<5?2.5:1},
+아비지:{adj:1,aura:(v,w)=>isNear(v,w)&&[.08,0,30]},노리사치계:{slow:.2,hit:(v,m)=>G.mobs.filter(x=>x!==m&&Math.hypot(x.x-m.x,x.y-m.y)<80).slice(0,2).forEach(x=>affect(x,.2,0,v))},
+원효:{sp:70,slow:.2},의상:{slow:.2},거칠부:{am:()=>1+.06*(G.er.신||0)},김춘추:{ev:[10,(v,m)=>B(v,m.x,m.y,90,0,{stun:1})]},백결:{aura:(v,w)=>U[w.id].g<2&&[0,.15]},
+장보고:{n:2,rd:()=>gain(4)},최치원:{dm:(v,m)=>m.hp<=m.max/2?1.4:1},장문휴:{dm:(v,m)=>m.age<5?1.5:1},양규:{kill:v=>{v.k++},am:v=>1+Math.min(.4,.02*(v.k/20|0))},
+서희:{ev:[8,(v,m)=>B(v,m.x,m.y,80,0,{stun:1,vu:.15})]},만적:{am:()=>G.units.some(w=>U[w.id].g>2)?1:1.6},일연:{am:()=>G.er.구&&G.er.백&&G.er.신?1.3:1},
+정지:{sp:80,dm:(v,m)=>m.era===4?1.4:1},최무선:{sp:85,burn:.15},장영실:{tk:[10,()=>haste(.25,2)]},김종서:{dm:(v,m)=>m.tp===1?1.5:1},황희:{A:()=>.015*new Set(G.units.map(w=>U[w.id].role)).size},
+이종무:{ev:[3,v=>{const m=inR(v).sort((a,b)=>dist(v,b)-dist(v,a))[0];m&&X(v,m,2)}]},안견:{hit:(v,m)=>{G.zones=G.zones.filter(z=>z.v!==v);zone(v,m.x,m.y,90,4,{slow:.3})}},
+박연:{aura:(v,w)=>U[w.id].t==='s'&&[0,.12]},성삼문:{am:v=>v.oath===G.round?1.5:1},임꺽정:{kill:()=>chance(.1)&&gain(1)},'무관 이순신':{firm:1,ev:[15,(v,m)=>X(v,m,3)]},
+사명대사:{am:v=>1+.08*(sum(MONK,cn)-1)},곽재우:{ev:[5,(v,m)=>{const a=G.mobs.filter(x=>x!==m&&!x.dead);a.length&&X(v,pick(a),2)}]},허준:{A:.07},논개:{tk:[20,()=>{if(!G.boss)return false;G.boss.stun=Math.max(G.boss.stun,1.5)}]},
+김만덕:{rd:v=>{gain(9);if((G.round-v.r0)%3===0&&G.round>v.r0&&freeCell()!==undefined)addUnit(pick(BYG[0]))}},김정호:{R:15},
+김홍도:{ev:[6,(v,m)=>{const a=inR(v).filter(x=>x!==m);[m,a[0]].forEach(x=>{if(x){affect(x,0,.8,v);X(v,x,1.5)}})}]},
+을지문덕:{slow:.25,ev:[8,(v,m)=>{const d=m.d;G.mobs.forEach(x=>{if(!x.boss&&Math.hypot(x.x-m.x,x.y-m.y)<130){x.d+=(d-x.d)*.7;pos(x)}});B(v,m.x,m.y,130,0,{slow:.45,sd:2})}]},
+양만춘:{ev:[7,(v,m)=>X(v,m,m.boss?6:4)]},연개소문:{ev:[5,v=>inR(v).slice(0,5).forEach(m=>X(v,m,1.5))]},소수림왕:{A:.1,aura:(v,w)=>(v.c/N|0)===(w.c/N|0)&&[.05]},
+무령왕:{rd:()=>gain(10),am:()=>1+.05*(Math.min(G.gold,1000)/100|0)},성왕:{am:v=>v.mvT>0?1.6:1,moved:v=>{if(v.mvA!==G.round){v.mvA=G.round;v.mvT=10}}},
+서동:{ev:[10,v=>inR(v).slice(0,3).forEach(m=>{m.rev=m.boss?1:3})]},김유신:{dm:(v,m)=>m.boss?1.4:1,sm:()=>cn('관창')?1.15:1},원술랑:{am:()=>G.boss?1+.06*Math.floor((1-G.boss.hp/G.boss.max)*10):1},
+진흥왕:{am:v=>1+.08*(per5(G.round)-per5(Math.max(1,v.r0)))},월명사:{slow:.25},대무예:{sm:()=>crowd()<30?1.35:1},'해상왕 장보고':{n:3,rd:()=>gain(8)},
+김대성:{sp:90,am:v=>1+Math.min(.4,.04*(G.round-v.mr))},설총:{aura:(v,w)=>U[w.id].t==='s'&&[.18]},강감찬:{ev:[10,(v,m)=>B(v,m.x,m.y,120,3,{stun:1})]},최영:{am:()=>G.gold<50?1.35:1},
+윤관:{am:()=>1+.07*(cn('농민')+cn('창병')+cn('기마병')+cn('승려'))},의천:{},지눌:{slow:.3,hit:(v,m)=>{if(!m.zen){m.zen=1;affect(m,.6,0,v)}}},김부식:{weak:.2},
+정몽주:{slow:.25,am:v=>1+Math.min(.45,.03*(G.round-v.r0))},정도전:{aura:(v,w)=>!ring(w.c)&&[.15]},이천:{ev:[8,(v,m)=>scatter(v,m,6,.8,45)]},
+신사임당:{n:3,slow:.3,hit:(v,m,d)=>{if(!m.bug){m.bug=1;later(1.6,()=>{m.bug=0;if(!m.dead)hurt(m,d,v)})}}},이황:{},이이:{},황진이:{ev:[12,(v,m)=>B(v,m.x,m.y,110,0,{stun:1.5})]},
+홍길동:{cl:[2,.5],tk:[8,v=>{v.clT=3}]},허난설헌:{sp:80,hit:(v,m,d)=>{const{x,y}=m;later(3,()=>blast(x,y,80,d*.5*.62,v))}},권율:{sp:100,am:v=>1+.06*near(v).length},서산대사:{sp:80,stun:[.12,1]},
+류성룡:{boss:()=>{G.tok++}},'전라좌수사 이순신':{sp:95,am:v=>v.rh<10?1.5:1},정문부:{n:3,dm:(v,m)=>m.tp===1?1.4:1},임경업:{dm:(v,m)=>m.era===6?1.5:1,pierce:1},
+이장손:{ev:[5,(v,m)=>{const{x,y}=m;G.fx.push({k:'bomb',x,y,t:1.5,T:1.5});later(1.5,()=>B(v,x,y,110,2.8))}]},정기룡:{boss:v=>{v.k++},am:v=>1+.1*v.k},정약용:{},안용복:{ev:[8,(v,m)=>B(v,m.x,m.y,90,0,{rev:1.5})]},
+박지원:{am:()=>1+Math.min(.5,.05*(G.gold/50|0))},신윤복:{slow:.2,hit:(v,m)=>{const o=inR(v).find(x=>x!==m);if(o){m.ln=o;o.ln=m;m.lt=o.lt=4}}},
+이제마:{aura:(v,w)=>({S:[.12],L:[.12],C:[.12],G:[.12],M:[0,.12],U:[0,.12],E:[0,.12],A:[0,0,35],B:[0,0,35],D:[0,0,0,.12],T:[0,0,0,.12]})[U[w.id].role]},
+홍경래:{sm:()=>crowd()>=70?1.5:1},전봉준:{am:()=>1+Math.min(.6,.06*low())},신돌석:{ev:[4,v=>{const m=front();m&&X(v,m,2.5)}]},
+광개토대왕:{rg:v=>10*(per5(G.round)-per5(Math.max(1,v.r0))),ev:[9,(v,m)=>B(v,m.x,m.y,180,5)]},장수왕:{am:v=>1+.01*(G.round-v.r0),ev:[9,(v,m)=>B(v,m.x,m.y,170,3.5,{stun:1})]},
+'살수 을지문덕':{slow:.25,ev:[8,(v,m)=>{const s=m.side;G.fx.push({k:'wave',s,t:.9,T:.9});G.mobs.forEach(x=>{if(x.side===s&&!x.dead){affect(x,.6,0,v,3);X(v,x,3.5)}})}]},
+'대막리지 연개소문':{ev:[10,(v,m)=>{zone(v,m.x,m.y,45,3,{stop:1});B(v,m.x,m.y,90,4)}]},근초고왕:{n:3,ev:[10,(v,m)=>X(v,m,10)]},무왕:{aura:(v,w)=>[U[w.id].era==='백'?.32:.16]},
+'황산벌 계백':{am:()=>G.rt<24&&G.rt%6<2?3:1},태종무열왕:{aura:(v,w)=>U[w.id].era!=='신'&&[.08],ev:[10,(v,m)=>B(v,m.x,m.y,200,3,{stun:1})]},
+'흥무대왕 김유신':{dm:(v,m)=>m.boss?1.6:1,ev:[9,(v,m)=>B(v,m.x,m.y,150,5)]},'화쟁국사 원효':{sp:60,pierce:1,ev:[9,(v,m)=>B(v,m.x,m.y,200,4)]},문무왕:{A:.18},
+대조영:{ev:[8,(v,m)=>B(v,m.x,m.y,150,5,{stun:.8})]},'발해 선왕':{n:4,am:()=>1+.1*new Set(G.units.map(w=>w.c/N|0)).size},왕건:{n:3,A:()=>.03*Object.keys(G.er).length},
+'귀주 강감찬':{ev:[9,(v,m)=>B(v,m.x,m.y,190,4.5,{stun:1.2})]},공민왕:{S:.16},'화통도감 최무선':{sp:85,burn:.3,ev:[7,(v,m)=>scatter(v,m,8,.7,60)]},
+'동북구성 윤관':{ev:[9,v=>{for(let i=0;i<9;i++){const p=at9(i);B(v,p[0],p[1],70,2.5)}}]},
+광종:{rd:v=>{if(G.round>v.r0&&(G.round-v.r0)%5===0){const w=G.units.find(x=>U[x.id].g===0);if(w){drop(w);const n=addUnit(pick(BYG[2]),w.c);born(n)}}}},
+'팔만대장경 수기대사':{slow:.25,ev:[10,(v,m)=>B(v,m.x,m.y,200,3.5)]},세종대왕:{A:.2,S:.08},
+'태종 이방원':{rd:v=>{v.bor=null},ev:[8,(v,m)=>X(v,m,7)]},'백두산 호랑이 김종서':{ev:[8,(v,m)=>{G.mobs.forEach(x=>{if(x.tp===1&&Math.hypot(x.x-m.x,x.y-m.y)<160)affect(x,0,1,v)});B(v,m.x,m.y,160,4.5)}]},
+'집현전 성삼문':{ev:[9,(v,m)=>B(v,m.x,m.y,180,4)]},'자격루 장영실':{tk:[12,()=>haste(.45,3)]},성종:{rd:()=>gain(15)},'율도국 홍길동':{cl:[7,.3],tk:[10,v=>{v.clT=4}]},
+'통제사 이순신':{sp:90,ev:[7,(v,m)=>{for(let i=0;i<6;i++)B(v,m.x+Math.cos(i*1.047)*70,m.y+Math.sin(i*1.047)*70,60,1.5)}]},'행주 권율':{sp:120,sm:()=>crowd()>=60?1.5:1},
+'홍의장군 곽재우':{ev:[8,v=>CORNER.forEach(p=>B(v,p[0],p[1],100,4))]},'징비록 류성룡':{A:()=>crowd()>50?.25:.12},'승병대장 사명대사':{ev:[9,(v,m)=>B(v,m.x,m.y,180,3.5,{stun:1.3})]},
+광해군:{rd:v=>{gain(12);if(G.round>v.r0&&(G.round-v.r0)%5===0)G.tok++}},효종:{dm:()=>G.round>30?1.5:1,ev:[10,(v,m)=>X(v,m,9)]},정조:{am:v=>v.hits%50===49?0:1.3},
+'화성 정약용':{ev:[9,(v,m)=>B(v,m.x,m.y,140,5,{stun:1})]},영조:{A:()=>{const k=['w','s','f'].map(t=>G.units.filter(w=>U[w.id].t===t).length);return .24*Math.min(...k)/Math.max(1,...k)}},
+'대동여지도 김정호':{R:35},안중근:{dm:(v,m)=>m.boss?2:1,ev:[7,v=>{const m=inR(v).sort((a,b)=>b.hp-a.hp)[0];m&&X(v,m,7)}]},유관순:{S:.18,ev:[8,(v,m)=>B(v,m.x,m.y,220,0,{stun:.7})]},
+홍범도:{crit:[.15,3],ev:[10,(v,m)=>B(v,m.x,m.y,140,3.5)]},김좌진:{dm:(v,m)=>(m.boss?1.3:1)*(CORNER.some(p=>Math.hypot(m.x-p[0],m.y-p[1])<75)?1.7:1)},안창호:{aura:(v,w)=>[U[w.id].g<3?.3:.12]},
+윤봉길:{tk:[20,v=>{const m=inR(v)[0];if(!m)return false;if(m.boss)X(v,m,9);B(v,m.x,m.y,130,9)}]}
+};
 
 /* ===== 소리 ===== */
 let AC=null,mute=!!store.get('mute');
@@ -272,11 +491,14 @@ function person(c,look,o={}){
  if(wp==='turtle'){ // 거북선
   P('#7a4a26',-34,-12,'q',0,8,34,-12,28,2,-26,2);P('#2f7d6b',-30,-12,'q',0,-36,30,-12);for(let i=-20;i<=20;i+=10)P('#e3e3e8',i-2,-20,i,-27,i+2,-20);
   P('#c98a2b',28,-14,40,-26,46,-22,38,-8);O('#ffb02e',-12,-7,2.5);O('#ffb02e',2,-7,2.5);O('#ffb02e',16,-7,2.5);c.translate(-4,-15);c.scale(.8,.8)}
+ if(o.cape){P(o.cape,-9,-31,'q',-26,-16,-23,-2,23,-2,'q',26,-16,9,-31);P('#0003',-20,-3,20,-3,16,-9,-16,-9)}
  // 뒤로 가는 무기
  if(wp==='flag'){L('#8a5a34',2.5,17,0,17,-62);P('#fff',17,-62,48,-58,46,-36,17,-40);c.save();c.translate(32,-49);c.rotate(.15);c.beginPath();c.arc(0,0,6,Math.PI,0);c.fillStyle='#d9342b';c.fill();c.beginPath();c.arc(0,0,6,0,Math.PI);c.fillStyle='#23598c';c.fill();c.beginPath();c.arc(-3,0,3,0,7);c.fillStyle='#d9342b';c.fill();c.beginPath();c.arc(3,0,3,0,7);c.fillStyle='#23598c';c.fill();c.restore()}
  if(wp==='spear'){L('#8a5a34',2.5,18,0,18,-52);P('#e3e7ee',14,-50,18,-66,22,-50);P('#d9442f',15,-50,21,-50,18,-43)}
  if(wp==='staff'){L('#8a5a34',3,18,0,18,-50);c.lineWidth=3;c.strokeStyle='#ffc83d';c.beginPath();c.arc(18,-56,6,0,7);c.stroke()}
  if(wp==='hoe'){L('#8a5a34',2.5,17,-2,17,-46);P('#8b8f98',17,-48,32,-44,30,-39,17,-43)}
+ if(wp==='hammer'){L('#8a5a34',2.8,18,0,18,-40);P('#6c7480',9,-50,28,-50,28,-38,9,-38)}
+ if(wp==='flagb'){L('#8a5a34',2.5,17,0,17,-60);P('#2f5f9e',17,-60,46,-57,44,-38,17,-41);O('#3c8560',30,-50,6,4)}
  if(wp==='cane')L('#1a1a1a',2.5,18,0,18,-22);
  // 몸
  O(ink,-6,-2,5,3);O(ink,6,-2,5,3);
@@ -308,6 +530,8 @@ function person(c,look,o={}){
  ik(){P('#1d1a1c',-12,-50,'q',-12,-60,-6,-60,'q',-3,-67,4,-66,'q',11,-61,12,-50);P('#1d1a1c',-8,-60,-7,-73,-2,-64);P('#1d1a1c',8,-60,7,-73,2,-64);O('#ffc83d',0,-54,2.5)},
  myeon(){P('#1d1a1c',-10,-51,-9,-63,9,-63,10,-51);P('#1d1a1c',-19,-62,19,-62,16,-67,-16,-67);for(const i of[-16,-9,9,16])for(let j=0;j<3;j++)O(['#ffc83d','#d9442f','#2fa58e'][j],i,-59+j*4,1.5,1.5,0)},
  crown(){P('#ffc83d',-13,-48,-13,-54,13,-54,13,-48);for(const i of[-9,0,9]){L('#ffc83d',2.4,i,-54,i,-71);L('#ffc83d',2,i-4,-66,i-4,-62,i+4,-62,i+4,-66);O('#2fa58e',i,-72,2)}},
+ straw(){P('#e6c77a',-21,-48,'q',0,-44,21,-48,'q',12,-64,0,-65,'q',-12,-64,-21,-48);L('#a8803c',1,-12,-53,12,-53)},
+ cap2(){P('#8a6a48',-14,-47,-13,-60,13,-60,14,-47);P('#5c4128',-15,-52,15,-52,15,-46,-15,-46);O('#ffc83d',0,-56,2.5)},
  bun(){O('#221a1a',-11,-38,5);L('#ffc83d',2,-17,-40,-7,-36);O('#d9442f',0,-56,2)},
  braid(){},
  hair(){P('#221a1a',-13,-46,'q',-10,-61,4,-59,'q',14,-57,13,-46,'q',6,-53,-2,-52)},
@@ -330,15 +554,17 @@ function person(c,look,o={}){
  if(wp==='gun'){L('#6b3f24',3.5,6,-14,17,-19);L('#3a3f48',2.4,17,-19,42,-29)}
  if(wp==='brush'){L('#a8622f',2.5,14,-12,26,-38);P('#1a1a1a',23,-37,28,-48,30,-35)}
  if(wp==='coin'){O('#ffc83d',20,-22,8);P('#86201c',17.5,-24.5,22.5,-24.5,22.5,-19.5,17.5,-19.5)}
+ if(wp==='map'){P('#f4e6c0',4,-28,32,-28,32,-8,4,-8);L('#2c8f8a',1,12,-25,17,-18,15,-11);L('#c23a2c',1,22,-25,20,-17,26,-11)}
+ if(wp==='bomb'){O('#33333f',21,-17,8);L('#8a5a34',2,21,-25,25,-31);O('#ffb02e',26,-32,2.5)}
  if(wp==='gear'){for(let i=0;i<8;i++){c.save();c.translate(21,-20);c.rotate(i*Math.PI/4);P('#ffc83d',-2.5,-12,2.5,-12,2.5,-6,-2.5,-6);c.restore()}O('#ffc83d',21,-20,8);O('#3a0f10',21,-20,3)}
  c.restore()}
 const cache={};
 function sprite(key,look,o){if(!cache[key]){const k=document.createElement('canvas');k.width=k.height=300;const c=k.getContext('2d');c.translate(135,270);c.scale(3,3);person(c,look,o);cache[key]=k}return cache[key]}
-const unitSp=id=>sprite(id,U[id].look,{fem:['bun','braid'].includes(U[id].look[2])});
-const imgs={};function face(id){if(!imgs[id]){const k=document.createElement('canvas');k.width=k.height=132;const c=k.getContext('2d');c.fillStyle=['#8a7264','#2f6e49','#235f96','#a8731a','#a8281c'][U[id].g];c.fillRect(0,0,132,132);c.drawImage(unitSp(id),8,0,290,290,0,4,132,132);imgs[id]=k.toDataURL()}return `<img alt="" src="${imgs[id]}">`}
+const unitSp=id=>sprite(id,U[id].look,{fem:['bun','braid'].includes(U[id].look[2]),cape:U[id].g===4?(U[id].look[0]==='#c23a2c'?'#2f5f9e':'#c23a2c'):0});
+const imgs={};function face(id){if(!imgs[id]){const k=document.createElement('canvas');k.width=k.height=132;const c=k.getContext('2d');c.fillStyle=['#8a7264','#2f6e49','#235f96','#6b3f94','#b0771a'][U[id].g];c.fillRect(0,0,132,132);c.drawImage(unitSp(id),8,0,290,290,0,4,132,132);imgs[id]=k.toDataURL()}return `<img alt="" src="${imgs[id]}">`}
 
 /* ===== 전장 그리기 ===== */
-const cv=document.getElementById('cv'),cx=cv.getContext('2d');let sel=null,drag=null,bg=null,dirty=true;
+const cv=document.getElementById('cv'),cx=cv.getContext('2d');let drag=null,bg=null;
 function makeBg(){bg=document.createElement('canvas');bg.width=bg.height=S*2;const c=bg.getContext('2d');c.scale(2,2);
  let rs=7;const rnd=()=>(rs=(rs*16807)%2147483647)/2147483647;
  c.fillStyle='#d9a866';c.fillRect(0,0,S,S);
@@ -358,85 +584,100 @@ function makeBg(){bg=document.createElement('canvas');bg.width=bg.height=S*2;con
  c.save();c.translate(60,44);c.fillStyle='#5b6470';c.fillRect(-48,-10,96,22);c.fillStyle='#2a1a18';c.beginPath();c.arc(0,12,17,Math.PI,0);c.fill();c.fillStyle='#b5332a';c.fillRect(-36,-22,72,13);c.fillStyle='#2fa58e';c.fillRect(-38,-25,76,5);c.fillStyle='#2b3440';c.beginPath();c.moveTo(-54,-22);c.quadraticCurveTo(-34,-27,-30,-42);c.lineTo(30,-42);c.quadraticCurveTo(34,-27,54,-22);c.closePath();c.fill();c.restore()}
 function render(){const c=cx,k=cv.width/S;c.setTransform(k,0,0,k,0,0);c.drawImage(bg,0,0,S,S);if(!G)return;
  const t=performance.now()/1000;
- if(sel){const[x,y]=cellXY(sel.c);c.fillStyle='#ffc83d22';c.strokeStyle='#ffc83d';c.lineWidth=2;c.beginPath();c.arc(x,y,U[sel.id].r,0,7);c.fill();c.stroke()}
+ if(sel){const[x,y]=cellXY(sel.c);c.fillStyle='#ffc83d22';c.strokeStyle='#ffc83d';c.lineWidth=2;c.beginPath();c.arc(x,y,sel.rng,0,7);c.fill();c.stroke()}
  if(drag&&drag.moved&&drag.to!=null){const[x,y]=cellXY(drag.to);c.fillStyle='#ffc83d88';c.fillRect(x-40,y-40,80,80)}
- for(const m of [...G.mobs].sort((a,b)=>a.y-b.y)){const s=m.boss?100:50,e=ERA[m.era],im=m.boss?sprite('b'+m.era,e[5],{foe:1}):sprite('m'+m.era,e[3],{foe:1}),b=m.stun>0?0:Math.abs(Math.sin(t*9+m.o))*3;
+ for(const z of G.zones){c.fillStyle=z.stop?'#5b6470cc':'#8fd8ff44';c.beginPath();c.arc(z.x,z.y,z.stop?22:z.r,0,7);c.fill()}
+ for(const m of [...G.mobs].sort((a,b)=>a.y-b.y)){const s=m.boss?100:m.tp===3?60:m.tp===2?44:50,e=ERA[m.era],im=m.boss?sprite('b'+m.era,e[4],{foe:1}):sprite('m'+m.era,e[2],{foe:1}),b=m.stun>0?0:Math.abs(Math.sin(t*9+m.o))*3;
   c.fillStyle='#0004';c.beginPath();c.ellipse(m.x,m.y+s*.3,s*.24,s*.08,0,0,7);c.fill();
   c.save();c.translate(m.x,m.y+s*.36-b);c.scale(m.dir,1);c.drawImage(im,-s*.45,-s*.92,s,s);c.restore();
   if(m.slowT>0){c.strokeStyle='#58c8ff';c.lineWidth=2;c.beginPath();c.ellipse(m.x,m.y+s*.3,s*.26,s*.09,0,0,7);c.stroke()}
   if(m.stun>0){c.fillStyle='#ffe14d';for(let i=0;i<3;i++){c.beginPath();c.arc(m.x+Math.cos(t*6+i*2.1)*10,m.y-s*.45+Math.sin(t*6+i*2.1)*3,2.5,0,7);c.fill()}}
-  const w=m.boss?90:28,h=m.boss?8:4;c.fillStyle='#2a0c0c';c.fillRect(m.x-w/2-1,m.y-s*.55-1,w+2,h+2);c.fillStyle=m.boss?'#ffc83d':'#e8432f';c.fillRect(m.x-w/2,m.y-s*.55,w*Math.max(0,m.hp/m.max),h)}
+  const w=m.boss?90:28,h=m.boss?8:4;c.fillStyle='#2a0c0c';c.fillRect(m.x-w/2-1,m.y-s*.55-1,w+2,h+2);c.fillStyle=m.boss?'#ffc83d':['#e8432f','#4ba3f2','#ff9d3c','#a9b2bd'][m.tp];c.fillRect(m.x-w/2,m.y-s*.55,w*Math.max(0,m.hp/m.max),h)}
  for(const v of [...G.units].sort((a,b)=>a.c-b.c)){let[x,y]=cellXY(v.c);if(drag&&drag.v===v&&drag.moved){x=drag.x;y=drag.y}
   const g=U[v.id].g,s=62+g*4,pop=Math.min(1,(G.time-v.born)*6+.3);
   c.fillStyle=GC[g]+(g?'':'99');c.beginPath();c.ellipse(x,y+25,25+g,9,0,0,7);c.fill();c.strokeStyle=sel===v?'#fff':'#2a1a18';c.lineWidth=sel===v?4:1.5;c.stroke();
-  if(g>2){c.strokeStyle=GC[g];c.globalAlpha=.5+.3*Math.sin(t*4);c.lineWidth=3;c.beginPath();c.ellipse(x,y+25,33,13,0,0,7);c.stroke();c.globalAlpha=1}
+  if(g>3){c.strokeStyle=GC[g];c.globalAlpha=.5+.3*Math.sin(t*4);c.lineWidth=3;c.beginPath();c.ellipse(x,y+25,33,13,0,0,7);c.stroke();c.globalAlpha=1}
   c.save();c.translate(x,y+27);c.scale(v.face*pop,pop*(1+.02*Math.sin(t*3+v.c)));if(v.act>0)c.rotate(.14);c.drawImage(unitSp(v.id),-s*.45,-s*.9,s,s);c.restore();
-  c.font='600 13px "Noto Sans KR",sans-serif';c.textAlign='center';const nm=v.id.length>5?v.id.split(' ')[1]:v.id;c.lineWidth=3.5;c.strokeStyle='#2a1a18';c.strokeText(nm,x,y+38);c.fillStyle=g?GC[g]:'#fff';c.fillText(nm,x,y+38)}
- for(const s of G.shots){c.save();c.translate(s.x,s.y);c.rotate(s.a||0);c.fillStyle=s.c;c.strokeStyle='#2a1a18';c.lineWidth=1;c.beginPath();if(s.q.t==='w')c.ellipse(0,0,10,2.4,0,0,7);else c.arc(0,0,s.q.t==='f'?6:5,0,7);c.fill();c.stroke();c.restore()}
+  c.font='600 13px "Noto Sans KR",sans-serif';c.textAlign='center';const nm=v.id.split(' ').pop();if(v.off>0){c.fillStyle='#0008';c.fillRect(x-38,y-38,76,76)}c.lineWidth=3.5;c.strokeStyle='#2a1a18';c.strokeText(nm,x,y+38);c.fillStyle=g?GC[g]:'#fff';c.fillText(nm,x,y+38)}
+ for(const s of G.shots){c.save();c.translate(s.x,s.y);c.rotate(s.a||0);c.fillStyle=s.c;c.strokeStyle='#2a1a18';c.lineWidth=1;c.beginPath();if(s.t==='w')c.ellipse(0,0,10,2.4,0,0,7);else c.arc(0,0,s.t==='f'?6:5,0,7);c.fill();c.stroke();c.restore()}
  for(const f of G.fx){const p=1-f.t/f.T;c.globalAlpha=1-p;
   if(f.k==='text'){c.globalAlpha=Math.min(1,f.t*3);c.font='22px "Song Myung",serif';c.textAlign='center';c.lineWidth=5;c.strokeStyle='#2a1a18';const X=Math.max(120,Math.min(600,f.x));c.strokeText(f.s,X,f.y-p*16);c.fillStyle='#fff';c.fillText(f.s,X,f.y-p*16)}
+  else if(f.k==='wave'){c.fillStyle='#4ba3f2';const w=600*Math.min(1,p*1.5);if(f.s===0)c.fillRect(20,60,80,w);if(f.s===1)c.fillRect(60,620,w,80);if(f.s===2)c.fillRect(620,660-w,80,w);if(f.s===3)c.fillRect(660-w,20,w,80)}
+  else if(f.k==='bomb'){c.globalAlpha=1;c.fillStyle=(f.t*8|0)%2?'#33333f':'#d9442f';c.beginPath();c.arc(f.x,f.y,11,0,7);c.fill()}
   else if(f.k==='puff'){c.fillStyle='#fff3e0';for(let i=0;i<5;i++){c.beginPath();c.arc(f.x+Math.cos(i*1.26)*p*20,f.y+Math.sin(i*1.26)*p*16,6*(1-p),0,7);c.fill()}}
   else{c.strokeStyle=f.c;c.fillStyle=f.c;c.lineWidth=f.k==='skill'?8*(1-p)+1:3;c.beginPath();c.arc(f.x,f.y,Math.max(1,f.r*(.3+.7*p)),0,7);c.stroke();c.globalAlpha*=.25;c.fill()}c.globalAlpha=1}
  if(msg&&msg.t>performance.now()){const[a,b]=msg.s.split('|');c.font='30px "Song Myung",serif';c.textAlign='center';
   const ls=[];if(b){c.font='600 16px "Noto Sans KR",sans-serif';let l='';for(const w of b.split(' ')){if(c.measureText(l+w).width>430){ls.push(l);l=''}l+=w+' '}ls.push(l)}
   const h=48+ls.length*24;c.fillStyle='#3a0f10e8';c.fillRect(M0,S-h-8,480,h);c.fillStyle='#ffc83d';c.font=`${b?28:22}px "Song Myung",serif`;c.fillText(a,360,S-h+24);c.fillStyle='#fff3e0';c.font='600 16px "Noto Sans KR",sans-serif';ls.forEach((l,i)=>c.fillText(l,360,S-h+52+i*24))}}
-let msg=null;function say(s,t=1.8){if(G&&G.sim)return;msg={s,t:performance.now()+t*1000}}
-
 /* ===== 패널 ===== */
-const $=i=>document.getElementById(i);
-function stats(q){const a=[`${GRADE[q.g]} · ${KIND[q.t]} · 사거리 ${q.r}`],p=x=>Math.round(x*100)+'%';
- if(q.sp)a.push('범위 공격');if(q.n)a.push(`${q.n}명 동시 공격`);if(q.slow)a.push(`둔화 ${p(q.slow)}`);if(q.stun)a.push(`기절 확률 ${p(q.stun)}`);if(q.boss)a.push(`보스 피해 +${p(q.boss)}`);if(q.atk)a.push(`아군 전체 공격력 +${p(q.atk)}`);if(q.spd)a.push(`아군 전체 공격 속도 +${p(q.spd)}`);if(q.gold)a.push(`라운드마다 ${q.gold}냥`);if(q.sk)a.push(`필살기 「${q.sk.nm}」`);return a.join(', ')}
-function ingHtml(rec){const pool=G?G.units.map(v=>v.id):[];return '<div class="ing">'+rec.map(i=>{const k=pool.indexOf(i);if(k>=0)pool.splice(k,1);return `<i class="${k>=0?'ok':''}">${i}</i>`}).join('')+'</div>'}
-function panel(){dirty=false;const B=(a,cls,t,s,off,v='')=>`<button id="a_${a}${v}" data-a="${a}" data-v="${v}" class="${cls}" ${off?'disabled':''}>${t}<small>${s}</small></button>`;
- $('acts').innerHTML=B('sum','main','소환',COST.sum+'냥',G.gold<COST.sum)+B('exam','exam','과거',COST.exam+'냥',G.gold<COST.exam)+B('tok','pick','천거',G.tok+'개',!G.tok)+['w','s','f'].map(k=>B('up','',`${KIND[k]} ${G.up[k]}`,upCost(k)+'냥',G.gold<upCost(k),k)).join('');
- let h='',hr='';const rd=ready();
- if(rd.length)hr=`<section><h3>지금 조합할 수 있는 인물</h3>${rd.map(i=>`<button class="cb" id="c_${i}" data-a="comb" data-v="${i}">${face(i)}<span><b class="g${U[i].g}">${i}</b><small>${U[i].rec.join(' + ')}</small></span><em>조합</em></button>`).join('')}</section>`;
- if(sel){const q=U[sel.id],ups=IDS.filter(i=>U[i].rec&&U[i].rec.includes(sel.id)),t3=trio(sel).length;
-  h+=`<section><h3>고른 인물</h3><div class="row">${face(sel.id)}<div><b class="g${q.g}" style="font-size:18px">${sel.id}</b><br>초당 피해 ${Math.round(power(sel)*sel.spd)}</div></div><p style="margin-top:6px">${stats(q)}</p>
-  <div class="btns"><button id="bSell" data-a="sell">보내기 +${SELL[q.g]}냥</button>${q.g<3?`<button id="bTri" data-a="tri" ${t3<3?'disabled':''}>셋 합치기 ${Math.min(t3,3)}/3</button>`:''}</div>
-  ${ups.length?`<h3 style="margin-top:12px">이 인물로 만들 수 있는 영웅</h3>`+ups.map(i=>`<div class="row" style="margin-bottom:8px">${face(i)}<div><b class="g${U[i].g}">${i}</b>${ingHtml(U[i].rec)}</div></div>`).join(''):''}<p class="g0" style="margin-top:8px">${q.txt}</p></section>`}
- else if(!rd.length)hr=`<section><h3>도움말</h3><p>소환으로 백성을 모으세요. 재료가 갖춰지면 조합할 인물이 여기에 나타납니다.</p><p style="margin-top:6px">인물을 누르면 정보와 조합법이 보이고, 끌면 자리를 옮깁니다. 같은 인물 셋을 합치면 한 등급 위의 인물이 무작위로 나옵니다.</p><p style="margin-top:6px">도감에서 목표를 정해 두면 모자란 재료를 세어 줍니다.</p></section>`;
- if(G.pin){const m=missing(G.pin),n=Object.entries(m);h+=`<section><h3>목표</h3><div class="row">${face(G.pin)}<div><b class="g${U[G.pin].g}">${G.pin}</b>${ingHtml(U[G.pin].rec)}</div></div><p style="margin-top:6px">${n.length?'더 필요한 백성: '+n.map(([i,k])=>`${i} ${k}`).join(', '):'재료가 모두 모였습니다. 차례로 조합하세요.'}</p></section>`}
- if(sel)h=h+hr;else h=hr+h;const y=sel===panel.sel?$('info').scrollTop:0;panel.sel=sel;$('info').innerHTML=h;$('info').scrollTop=y}
-let sig='';
-function hud(){const r=G.round||1;$('sEra').textContent=ERA[eraOf(r)][0];$('sRound').textContent=G.round?`${G.round}라운드`:'준비';$('sTime').textContent=Math.ceil(Math.max(0,G.t))+'초';$('sMob').textContent=`${G.mobs.length}/${MAX}`;$('sMob').style.color=G.mobs.length>70?'#ff8a70':'';$('sGold').textContent=G.gold;
+const $=i=>document.getElementById(i);let msg=null;function say(s,t=1.8){if(G&&G.sim)return;msg={s,t:performance.now()+t*1000}}
+const nn=(n)=>n>1?Math.round(133/n):100;
+function stats(q){const f=FX[q.id],a=[`공격력 ${Math.round(DPS[q.g]*q.k*q.cd).toLocaleString()}`,`주기 ${q.cd}초`,`사거리 ${q.r}`];if(splash(q))a.push(`범위 ${splash(q)}`);if(f.n)a.push(`${f.n}명 동시(각 ${nn(f.n)}%)`);return a.join(' · ')}
+const tag=q=>`${GRADE[q.g]}${q.era?' · '+ERAS[q.era]:''} · ${ROLE[q.role][0]}(${KIND[q.t]})`;
+function ing(rec,btn){const pool=G?G.units.map(v=>v.id):[];return '<div class="ing">'+rec.map(i=>{const k=pool.indexOf(i);if(k>=0)pool.splice(k,1);return btn?`<button class="chip ${k>=0?'ok':''}" data-a="find" data-v="${i}">${i}</button>`:`<i class="${k>=0?'ok':''}">${i}</i>`}).join('')+'</div>'}
+const needTxt=n=>Object.entries(n).map(([i,k])=>`${i} ${k}`).join(', ');
+function panel(){dirty=false;const B1=(a,cls,t,s,off,v='')=>`<button id="a_${a}${v}" data-a="${a}" data-v="${v}" class="${cls}" ${off?'disabled':''}>${t}<small>${s}</small></button>`;
+ $('acts').innerHTML=B1('sum','main','소환','20냥',G.gold<20)+B1('exam','exam','과거',examCost()+'냥',G.gold<examCost())+B1('tok','pick','천거',G.tok+'개',!G.tok)+['w','s','f'].map(k=>B1('up','',`${KIND[k]} ${G.up[k]}`,upCost(k)+'냥',G.gold<upCost(k),k)).join('');
+ const rd=ready(),sg=suggest(rd);let h='';
+ if(sel){const q=U[sel.id],t3=trio(sel).length,up=(UP[sel.id]||[]).map(i=>({i,n:plan(i,G.units).n})).sort((a,b)=>a.n-b.n);
+  h+=`<section><h3>고른 인물</h3><div class="row">${face(sel.id)}<div><b class="g${q.g}" style="font-size:18px">${sel.id}</b><br><small>${tag(q)}</small><br>현재 초당 피해 ${Math.round(power(sel)/q.cd*speed1(sel)).toLocaleString()}</div></div><p class="sk"><b>${q.sk}</b> ${q.txt}</p>${reach(sel)?'':'<p class="warn">이 자리에서는 사거리가 길에 닿지 않습니다. 바깥 칸으로 옮기세요.</p>'}<p class="dim">${stats(q)} · 누적 피해 ${Math.round(sel.dealt).toLocaleString()}</p>
+  <div class="btns"><button id="bSell" data-a="sell">보내기 +${SELL[q.g]}냥</button>${q.g<4?`<button id="bTri" data-a="tri" ${t3<3?'disabled':''}>셋 합치기 ${Math.min(t3,3)}/3</button>`:''}</div>
+  ${up.length?`<h3 style="margin-top:12px">이 인물이 들어가는 조합</h3>`+up.slice(0,4).map(({i,n})=>`<div class="row mb">${face(i)}<div><b class="g${U[i].g}">${i}</b> <small>${n?`백성 ${n}명 부족`:'완성 가능'}</small>${ing(U[i].rec)}</div></div>`).join('')+(up.length>4?`<button class="wide" id="bMore" data-a="find" data-v="${sel.id}">도감에서 ${up.length}개 모두 보기</button>`:''):''}</section>`}
+ if(G.pin){const p=plan(G.pin,G.units),L=leaf(G.pin);h+=`<section><h3>목표 (재료는 다른 조합에 쓰이지 않습니다)</h3><div class="row">${face(G.pin)}<div style="flex:1"><b class="g${U[G.pin].g}">${G.pin}</b><div class="bar"><i style="width:${Math.round(100*(1-p.n/L))}%"></i></div>${ing(U[G.pin].rec)}</div></div><p class="mt">${p.n?'더 필요한 백성: '+needTxt(p.need):'재료가 모두 모였습니다. 차례로 조합하세요.'}</p><button class="wide" id="bUnpin" data-a="pin" data-v="${G.pin}">목표 해제</button></section>`}
+ if(rd.length)h+=`<section><h3>지금 조합할 수 있는 인물 ${rd.length}</h3>${rd.slice(0,12).map(i=>`<button class="cb" id="c_${i.replace(/ /g,'_')}" data-a="comb" data-v="${i}">${face(i)}<span><b class="g${U[i].g}">${i}</b><small>${U[i].rec.join(' + ')}</small></span><em>조합</em></button>`).join('')}</section>`;
+ if(!G.pin&&sg.length)h+=`<section><h3>가까운 영웅 (누르면 목표로 정합니다)</h3>${sg.map(x=>`<button class="cb" id="s_${x.i.replace(/ /g,'_')}" data-a="pin" data-v="${x.i}">${face(x.i)}<span><b class="g${U[x.i].g}">${x.i}</b><small>부족: ${needTxt(plan(x.i,G.units).need)}</small></span><em>${Math.round(x.p*100)}%</em></button>`).join('')}</section>`;
+ const es=Object.keys(SYN).filter(e=>G.er[e]).sort((a,b)=>syn(b)-syn(a)||G.er[b]-G.er[a]);
+ if(es.length)h+=`<section><h3>시대 시너지</h3>${es.map(e=>{const s=syn(e),x=SYN[e][Math.min(1,s)];return `<div class="syn ${s?'on':''}"><b>${ERAS[e]} ${G.er[e]}/${x[0]}</b><span>${s?SYN[e][s-1][1]:x[1]}</span></div>`}).join('')}</section>`;
+ if(!G.units.length)h+=`<section><h3>도움말</h3><p>소환으로 백성을 모으세요. 재료가 갖춰지면 조합할 인물이 여기에 나타납니다.</p><p class="mt">인물을 누르면 스킬과 조합이 보이고, 끌면 자리를 옮깁니다. 사거리가 짧은 근접 인물은 길과 가까운 바깥 칸에 두세요.</p><p class="mt">도감이나 가까운 영웅에서 목표를 정하면 모자란 재료를 세어 줍니다.</p></section>`;
+ const y=sel===panel.sel?$('info').scrollTop:0;panel.sel=sel;$('info').innerHTML=h;$('info').scrollTop=y}
+let sig='',held=false,pT=0;
+function hud(){const r=G.round||1,m=(r-1)%5;$('sEra').textContent=`${ERA[eraOf(r)][0]} · ${TYPE[m]}`;$('sRound').textContent=G.round?`${G.round}/${ROUNDS}라운드`:'준비';$('sTime').textContent=Math.ceil(Math.max(0,G.t))+'초';$('sMob').textContent=`${G.mobs.length}/${MAX}`;$('sMob').style.color=G.mobs.length>70?'#ff8a70':'';$('sGold').textContent=G.gold;
  $('bNext').disabled=!(G.round===0||(!G.spawn&&!G.mobs.length));
- const s=[G.gold>=COST.sum,G.gold>=COST.exam,G.tok,...['w','s','f'].map(k=>G.gold>=upCost(k)+0),G.units.length].join();if(s!==sig){sig=s;dirty=true}if(dirty&&!held)panel()}
-let held=false;addEventListener('pointerdown',e=>{held=!!e.target.closest?.('#side button')},true);for(const e of['pointerup','pointercancel'])addEventListener(e,()=>setTimeout(()=>held=false),true);
+ const s=[G.gold>=20,G.gold>=examCost(),G.tok,...['w','s','f'].map(k=>G.gold>=upCost(k)+0),G.units.length,G.round].join();if(s!==sig){sig=s;dirty=true}
+ if(sel&&performance.now()-pT>1000){pT=performance.now();dirty=true}if(dirty&&!held)panel()}
+addEventListener('pointerdown',e=>{held=!!e.target.closest?.('#side button')},true);for(const e of['pointerup','pointercancel'])addEventListener(e,()=>setTimeout(()=>held=false),true);
 
-function book(){$('bookBody').innerHTML=`<p>모은 인물 ${seen.size}/${IDS.length}. 목표로 정하면 전장 옆에서 모자란 재료를 세어 줍니다.</p>`+[4,3,2,1,0].map(g=>`<h2 class="g${g}" style="font-size:26px;margin-bottom:8px">${GRADE[g]}</h2><div class="cards">${BYG[g].map(i=>{const q=U[i];return `<div class="card ${seen.has(i)?'':'new'}"><div class="row">${face(i)}<div><b class="g${g}">${i}</b>${q.rec?ingHtml(q.rec):''}</div></div><p>${stats(q)}</p><p style="color:var(--ink)">${q.txt}</p>${q.rec&&g>1?`<button id="p_${i.replace(' ','_')}" data-a="pin" data-v="${i}">${G&&G.pin===i?'목표 해제':'목표로 정하기'}</button>`:''}</div>`}).join('')}</div>`).join('')}
+const reach=v=>{const[x,y]=cellXY(v.c);return Math.min(x,S-x,y,S-y)-TR<=v.rng};
+/* ===== 도감 ===== */
+const bf={g:'4',e:'',r:'',q:''};
+function bookInit(){const o=(a,all)=>`<option value="">${all}</option>`+a.map(([v,t])=>`<option value="${v}">${t}</option>`).join('');
+ $('fG').innerHTML=o(GRADE.map((x,i)=>[i,x]).reverse(),'모든 등급');$('fE').innerHTML=o(Object.entries(ERAS),'모든 시대');$('fR').innerHTML=o(Object.entries(ROLE).map(([k,v])=>[k,v[0]]),'모든 역할');
+ for(const[k,i]of[['g','fG'],['e','fE'],['r','fR'],['q','fQ']])$(i).addEventListener('input',()=>{bf[k]=$(i).value;if(k==='q'&&bf.q)bf.g='';book()})}
+function book(){for(const[k,i]of[['g','fG'],['e','fE'],['r','fR'],['q','fQ']])if($(i).value!==bf[k])$(i).value=bf[k];
+ const q0=bf.q.trim(),a=IDS.filter(i=>{const q=U[i];return(bf.g===''||q.g===+bf.g)&&(!bf.e||q.era===bf.e)&&(!bf.r||q.role===bf.r)&&(!q0||(i+q.who+q.sk+q.txt+(q.rec||'')).includes(q0))}).sort((a,b)=>U[b].g-U[a].g);
+ $('bookN').textContent=`모은 인물 ${seen.size}/${IDS.length} · 검색 결과 ${a.length}종`;
+ $('cards').innerHTML=a.map(i=>{const q=U[i];return `<div class="card ${seen.has(i)?'':'new'}"><div class="row">${face(i)}<div><b class="g${q.g}">${i}</b><br><small>${q.who}</small></div></div><small class="dim">${tag(q)}</small>${q.rec?ing(q.rec,1):''}<p class="sk"><b>${q.sk}</b> ${q.txt}</p><p class="dim">${stats(q)}</p>${UP[i]?`<details><summary>상위 조합 ${UP[i].length}</summary><div class="ing">${UP[i].map(x=>`<button class="chip" data-a="find" data-v="${x}">${x}</button>`).join('')}</div></details>`:''}${q.g>1?`<button class="wide" data-a="pin" data-v="${i}">${G&&G.pin===i?'목표 해제':'목표로 정하기'}</button>`:''}</div>`}).join('')||'<p>찾는 인물이 없습니다.</p>'}
 let diff=store.get('diff')||'보통',speed=1,paused=false;
-function showStart(){const run=store.get('run'),best=store.get('best')||{},o=G&&G.over;
+function showStart(){const run=store.get('run2'),best=store.get('best2')||{},o=G&&G.over;
  const c=$('heroes').getContext('2d');c.clearRect(0,0,1240,340);c.fillStyle='#ffd98a';c.beginPath();c.arc(620,190,130,0,7);c.fill();c.fillStyle='#a8352f';c.beginPath();c.moveTo(0,340);c.lineTo(0,220);c.quadraticCurveTo(180,90,340,230);c.quadraticCurveTo(520,110,700,240);c.quadraticCurveTo(900,80,1060,210);c.quadraticCurveTo(1160,140,1240,200);c.lineTo(1240,340);c.fill();
- c.fillStyle='#3a0f10';c.fillRect(0,312,1240,28);['안중근','유관순','광개토대왕','이순신','세종대왕','단군왕검','강감찬','신사임당'].forEach((i,k)=>c.drawImage(unitSp(i),-34+k*151,62,290*.95,290*.95));
- $('startBody').innerHTML=(o?`<h1>${o>0?'나라를 지켜 냈습니다':'성이 무너졌습니다'}</h1><p>${o>0?'40라운드의 침략을 모두 막았습니다.':`${G.why}. ${G.round}라운드까지 버텼습니다.`} 물리친 적 ${G.kills}명, 난이도 ${G.diff}.</p>`:`<h1>역사 랜덤 디펜스</h1><p>백성을 불러 모으고 조합해 영웅을 깨우세요. 성을 도는 침략군이 ${MAX}명이 되거나, 보스를 60초 안에 못 막으면 집니다.</p>`)
- +`<div id="diff">${Object.keys(DIFF).map((d,i)=>`<button id="d${i}" data-a="diff" data-v="${d}" aria-pressed="${d===diff}">${d}<br><small>${best[d]?`최고 ${best[d]}라운드`:'기록 없음'}</small></button>`).join('')}</div>`
- +(o>0?'<button class="go" id="bEnd" data-a="endless">끝없이 계속하기</button>':run&&run.round?`<button class="go" id="bCont" data-a="cont">이어하기 (${run.diff}, ${run.round}라운드)</button>`:'')+`<button class="go" id="bNew" data-a="new">${o?'다시 시작':'새로 시작'}</button>`;
+ c.fillStyle='#3a0f10';c.fillRect(0,312,1240,28);['안중근','유관순','광개토대왕','통제사 이순신','세종대왕','화쟁국사 원효','귀주 강감찬','신사임당'].forEach((i,k)=>c.drawImage(unitSp(i),-34+k*151,62,275,275));
+ const top=o?[...G.units].sort((a,b)=>b.dealt-a.dealt).slice(0,3):[];
+ $('startBody').innerHTML=(o?`<h1>${o>0?'나라를 지켜 냈습니다':'성이 무너졌습니다'}</h1><p>${o>0?'40라운드의 침략을 모두 막았습니다.':`${G.why}. ${G.round}라운드까지 버텼습니다.`} 물리친 적 ${G.kills}명, 난이도 ${G.diff}.</p>${top.length?`<p>가장 활약한 인물: ${top.map(v=>v.id).join(', ')}</p>`:''}`:`<h1>역사 랜덤 디펜스</h1><p>백성을 모으고 조합해 한국사 인물 151명을 깨우세요. 성을 도는 침략군이 ${MAX}명이 되거나, 보스를 60초 안에 못 막으면 집니다.</p>`)
+ +`<div id="diff">${Object.keys(DIFF).map((d,i)=>`<button id="d${i}" data-a="diff" data-v="${d}" aria-pressed="${d===diff}">${d}<br><small>${best[d]?best[d]>40?'클리어':`최고 ${best[d]}라운드`:'기록 없음'}</small></button>`).join('')}</div>`
+ +(run&&run.round&&!o?`<button class="go" id="bCont" data-a="cont">이어하기 (${run.diff}, ${run.round}라운드)</button>`:'')+`<button class="go" id="bNew" data-a="new">${o?'다시 시작':'새로 시작'}</button>`;
  if(!$('start').open)$('start').showModal()}
 $('start').addEventListener('cancel',e=>e.preventDefault());
 document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b||b.disabled)return;const a=b.dataset.a,v=b.dataset.v;dirty=true;
  ({sum:summon,exam,up:()=>upgrade(v),comb(){const n=combine(v,sel);if(n)sel=n},sell(){if(sel){sell(sel);sel=null}},tri(){if(sel)sel=merge3(sel)||sel},
  tok(){$('pickBody').innerHTML=BYG[0].map(i=>`<button id="k_${i}" data-a="take" data-v="${i}">${face(i)}${i}</button>`).join('');$('pick').showModal()},
  take(){if(freeCell()===undefined)say('마당이 가득 찼습니다');else{G.tok--;born(addUnit(v))}if(!G.tok||freeCell()===undefined)$('pick').close()},
- book(){book();$('book').showModal()},close(){b.closest('dialog').close()},pin(){G.pin=G.pin===v?null:v;$('book').close()},
+ book(){book();$('book').showModal()},find(){Object.assign(bf,{g:'',e:'',r:'',q:v});book();if(!$('book').open)$('book').showModal();$('book').scrollTop=0},close(){b.closest('dialog').close()},pin(){G.pin=G.pin===v?null:v;if($('book').open)$('book').close()},
  next(){G.t=0},speed(){speed=speed%3+1;b.textContent=speed+'배속'},pause(){paused=!paused;b.textContent=paused?'재개':'정지'},
  mute(){mute=!mute;store.set('mute',mute);muteTxt()},diff(){diff=v;store.set('diff',v);showStart()},
  new(){newGame(diff);sel=null;paused=false;$('bPause').textContent='정지';$('start').close();say('소환으로 백성을 모으세요|12초 뒤 첫 침략이 시작됩니다.',5)},
- cont(){const r=store.get('run');newGame(r.diff,r);sel=null;$('start').close()},
- endless(){G.over=0;G.endless=true;G.t=5;$('start').close()}})[a]?.()});
-const muteTxt=()=>{$('bMute').textContent=mute?'소리 꺼짐':'소리 켜짐'};muteTxt();
+ cont(){const r=store.get('run2');newGame(r.diff,r);sel=null;$('start').close()}})[a]?.()});
+const muteTxt=()=>{$('bMute').textContent=mute?'소리 꺼짐':'소리 켜짐'};muteTxt();bookInit();
 addEventListener('keydown',e=>{if(!G||document.querySelector('dialog[open]')||e.ctrlKey||e.metaKey||e.altKey)return;const k=e.code;if(k==='Space'&&e.target.tagName==='BUTTON')return;
- const f={KeyQ:summon,KeyW:exam,KeyE(){const r=ready()[0];if(r)sel=combine(r,sel)},Digit1:()=>upgrade('w'),Digit2:()=>upgrade('s'),Digit3:()=>upgrade('f'),Space:()=>$('bPause').click(),Escape(){sel=null}}[k];if(f){e.preventDefault();f();dirty=true}});
+ const f={KeyQ:summon,KeyW:exam,KeyE(){const r=ready()[0];if(r)sel=combine(r,sel)},KeyR:()=>{book();$('book').showModal()},Digit1:()=>upgrade('w'),Digit2:()=>upgrade('s'),Digit3:()=>upgrade('f'),Space:()=>$('bPause').click(),Escape(){sel=null}}[k];if(f){e.preventDefault();f();dirty=true}});
 function at(e){const r=cv.getBoundingClientRect(),x=(e.clientX-r.left)*S/r.width,y=(e.clientY-r.top)*S/r.height,a=Math.floor((x-M0)/C),b=Math.floor((y-M0)/C);return{x,y,c:a>=0&&b>=0&&a<N&&b<N?b*N+a:null}}
 cv.addEventListener('pointerdown',e=>{if(!G)return;const p=at(e),v=p.c==null?null:unitAt(p.c);try{cv.setPointerCapture(e.pointerId)}catch(_){}
- if(v)drag={v,x:p.x,y:p.y,x0:p.x,y0:p.y,to:p.c};else{if(sel&&p.c!=null){sel.c=p.c}sel=null;dirty=true}});
+ if(v)drag={v,x:p.x,y:p.y,x0:p.x,y0:p.y,to:p.c};else{if(sel&&p.c!=null){moveTo(sel,p.c)}sel=null;dirty=true}});
 cv.addEventListener('pointermove',e=>{if(!drag)return;const p=at(e);drag.x=p.x;drag.y=p.y;drag.to=p.c;if(Math.hypot(p.x-drag.x0,p.y-drag.y0)>14)drag.moved=true});
-cv.addEventListener('pointerup',()=>{if(!drag)return;const{v,to,moved}=drag;drag=null;if(!G.units.includes(v))return;if(moved){if(to!=null){const o=unitAt(to);if(o)o.c=v.c;v.c=to}}else sel=sel===v?null:v;dirty=true});
+cv.addEventListener('pointerup',()=>{if(!drag)return;const{v,to,moved}=drag;drag=null;if(!G.units.includes(v))return;if(moved){if(to!=null){moveTo(v,to)}}else sel=sel===v?null:v;dirty=true});
 cv.addEventListener('pointercancel',()=>drag=null);
 function fit(){const f=$('field').getBoundingClientRect(),s=Math.max(200,Math.min(f.width,f.height)-22),d=Math.min(2,devicePixelRatio||1);cv.style.width=cv.style.height=s+'px';cv.width=cv.height=Math.round(s*d)}
 const ro=new ResizeObserver(fit);ro.observe($('field'));
-makeBg();newGame(diff);G.demo=true;
-['검수','선비','궁수','이순신','세종대왕'].forEach((i,k)=>G.units.push({id:i,c:[7,8,10,14,15][k],uid:++uid,cd:1,hits:0,atk:1,spd:1,face:1,act:0,born:-9}));
+makeBg();newGame(diff);G.demo=true;[['검수',7],['선비',8],['궁수',10],['통제사 이순신',14],['세종대왕',15]].forEach(([i,c])=>{U[i]&&G.units.push({id:i,c,uid:++uid,cd:1,rng:0,born:-9,face:1,act:0,off:0,dealt:0,a:1,s:0})});
 let last=performance.now();
 function loop(n){const dt=Math.min(.1,(n-last)/1000);last=n;if(G){if(!G.demo&&!paused&&!document.querySelector('dialog[open]'))for(let i=0;i<speed;i++){let d=dt;while(d>0){step(Math.min(d,1/30));d-=1/30}}
  if(sel&&!G.units.includes(sel))sel=null;hud();render()}requestAnimationFrame(loop)}
