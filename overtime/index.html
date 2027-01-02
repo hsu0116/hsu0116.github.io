@@ -126,12 +126,15 @@ const ITEM={
  plant:()=>[[-52,-8],[-20,-4],[20,4],[52,8]].map(([a])=>`<g transform="translate(0 -38) rotate(${a})"><path d="M0 0C-20-26-14-54 0-68C14-54 20-26 0 0z" fill="#4f9d6b"/><path d="M0 0V-58" stroke="#2c6b47" stroke-width="2"/></g>`).join('')+`<path d="M-26-40H26L19 0H-19z" fill="#c9694b"/>`+R(-29,-46,58,12,'#dd8062',3),
  mug:()=>`<path d="M26-44h12q12 0 12 14t-12 14H26" fill="none" stroke="#f4ecd9" stroke-width="8"/>`+R(-28,-60,56,60,'#f4ecd9',7)+R(-28,-46,56,8,'#e5432d')+R(-28,-26,56,8,'#e5432d'),
  book:()=>R(-44,-20,88,20,'#e5432d',3)+R(-38,-40,80,20,'#f4ecd9',3)+R(-42,-60,76,20,'#3fa7a0',3)+R(-30,-14,30,6,'#fff8')+R(-26,-34,30,6,'#0003')+R(-30,-54,30,6,'#fff8'),
- memo:()=>rep(5,i=>R(-46+i*15,-36-i*7,32,32,['#ffe36e','#ffc9a8','#bfe9df','#ffe36e','#ffc9a8'][i],1,'stroke="#1c2b2d" stroke-width="1.5"')),
- clip:()=>rep(6,i=>{const x=-36+(i%3)*28,y=-50+(i>2?28:0);return `<path d="M${x+4} ${y+6}v10a5 5 0 0 0 10 0v-13a7 7 0 0 0-14 0v13" transform="translate(0 2)" fill="none" stroke="#dfe9e6" stroke-width="3"/>`})
+ memo:()=>R(-38,-40,76,40,'#e0b93f',3)+rep(4,i=>R(-38,-36+i*9,76,2,'#1c2b2d33'))+`<path d="M-38-40L-28-58H48L38-40z" fill="#ffe36e"/><path d="M38-40L48-58V-18L38 0z" fill="#b8922b"/>`,
+ clip:()=>rep(4,i=>`<path d="M${-27+i*15}-38v-14a5 5 0 0 1 10 0v14" fill="none" stroke="#dfe9e6" stroke-width="3"/>`)+R(-38,-40,76,40,'#3fa7a0',4)+R(-38,-40,76,8,'#2b7f7a',3)
 };
 const NAMES={pen:'펜',plant:'화분',mug:'머그컵',book:'책',memo:'포스트잇',clip:'클립'};
+// 비품 번호 스티커. 낮 사진에서는 흐려서 읽을 수 없다
+const NO={pen:7,plant:4,mug:2,book:3,memo:5,clip:6};
+const tag=(k,blur)=>`<g transform="translate(${k==='book'?14:0} ${k==='plant'?-20:k==='mug'||k==='book'?-30:k==='pen'?-25:-20})">${R(-15,-17,30,34,'#fff',2,'stroke="#1c2b2d" stroke-width="1.5"')}${R(-15,-17,30,8,'#31595d',2)}${blur?R(-8,-2,16,11,'#1c2b2d44',4):T(0,14,NO[k],25)}</g>`;
 const DAY=['plant','book','mug','memo','pen','clip'], NOW=['pen','book','plant','memo','mug','clip'];
-const at=(k,x,y,s=1)=>`<g transform="translate(${x} ${y}) scale(${s})">${ITEM[k]()}</g>`;
+const at=(k,x,y,s=1,blur)=>`<g transform="translate(${x} ${y}) scale(${s})">${ITEM[k]()}${tag(k,blur)}</g>`;
 
 const base=(extra='')=>`<defs><linearGradient id="w" x2="0" y2="1"><stop stop-color="#4b8285"/><stop offset=".65" stop-color="#2f5d61"/><stop offset="1" stop-color="#1d4146"/></linearGradient><linearGradient id="sky" x2="0" y2="1"><stop stop-color="#0b2430"/><stop offset="1" stop-color="#3d5a69"/></linearGradient><linearGradient id="st" x2="1"><stop stop-color="#dfe9e6"/><stop offset="1" stop-color="#8eaaa9"/></linearGradient><radialGradient id="lamp"><stop stop-color="#d9fff2" stop-opacity=".34"/><stop offset="1" stop-color="#d9fff2" stop-opacity="0"/></radialGradient></defs>${R(0,0,1000,600,'url(#w)')}<ellipse cx="500" cy="40" rx="520" ry="260" fill="url(#lamp)"/>${R(0,578,1000,22,'#10282b')}${extra}`;
 
@@ -143,7 +146,7 @@ const WALL=[
   +R(40,440,920,24,'#d9a777',4)+R(40,464,920,8,'#8b5f3e')+R(70,472,210,106,'#9db7b5',4)+R(720,472,210,106,'#9db7b5',4)+rep(6,i=>R(i<3?84:734,484+(i%3)*31,182,25,'#c8d9d6',3)+R(i<3?160:810,494+(i%3)*31,30,5,'#55797a',2))+R(400,472,200,106,'#0c2124')
   +hot('pc',  '모니터',378,268,244,172,R(485,404,30,30,'#213a3d')+R(440,430,120,10,'#213a3d',4)+R(386,276,228,134,'#1b2f32',8)+R(396,286,208,114,S.desk?'#d9f6ee':'#9fd8cf',3)+(S.desk?T(500,330,'부재중 전화',26)+T(500,372,S.call?'확인함':'3통',34,'#a52a18'):T(500,330,'잠김',30)+T(500,372,'□ □ □',30)))
   +hot('desk','책상 위 물건',52,350,900,96,NOW.map((k,i)=>at(k,[100,200,300,690,800,900][i],440,.86)).join(''))
-  +hot('photo','낮에 찍은 사진',640,262,130,92,`<g transform="rotate(3 705 308)">${R(650,270,110,76,'#f4ecd9',2)}${R(658,277,94,50,'#9fd1cc')}${R(658,314,94,13,'#d9a777')}${DAY.map((k,i)=>at(k,668+i*15,316,.16)).join('')}${R(690,263,30,14,'#ffe36ecc')}</g>`))},
+  +hot('photo','낮에 찍은 사진',640,262,130,92,`<g transform="rotate(3 705 308)">${R(650,270,110,76,'#f4ecd9',2)}${R(658,277,94,50,'#9fd1cc')}${R(658,314,94,13,'#d9a777')}${DAY.map((k,i)=>at(k,668+i*15,316,.16,true)).join('')}${R(690,263,30,14,'#ffe36ecc')}</g>`))},
  {name:'자리표',art:()=>base(
   hot('seat','사무실 자리표',80,70,500,300,R(90,80,480,280,'#f4ecd9',6)+T(330,122,'사무실 자리표',30)+rep(16,i=>{const x=112+(i%4)*112,y=142+(i/4|0)*52;return R(x,y,100,42,['#bfe0da','#f5c8b5','#ffe9a3','#d3dde0'][i/4|0],4)+R(x+16,y+11,68,8,'#1c2b2d99',3)+R(x+30,y+26,40,6,'#1c2b2d55',3)}))
   +R(130,470,380,16,'#d9a777',3)+R(150,486,16,92,'#8b5f3e')+R(474,486,16,92,'#8b5f3e')
@@ -228,7 +231,7 @@ const calls=`<div class="screen"><h3 style="margin-top:0">부재중 전화 3통<
 const phoneNote=`<div class="row"><div class="note"><b>내선 24</b><br>문태호 대리<br>전화 부탁드립니다</div><span class="stamp" role="img" aria-label="도장 호">호</span></div>`;
 const bill=`<div class="bill"><b>양심 매대 영수증</b><div><span>컵라면 1,200원 × 2</span><span>2,400</span></div><div><span>캔커피 1,500원 × 1</span><span>1,500</span></div><div><span>초코바 800원 × 3</span><span>2,400</span></div><hr><div><span>정가 합계</span><span>6,300</span></div><div><span>할인 후 금액</span><span>(번짐)</span></div><div><span>낸 돈</span><span>10,000</span></div><div><span>거스름돈</span><span>(번짐)</span></div><div><span>금요일 21:08</span></div></div>`;
 const sale=`<div class="sale"><b>금요일 할인</b><br>위에서부터 차례로 적용합니다.<ol><li>금요일은 컵라면 반값</li><li>1번을 적용한 금액이 6,000원 이상이면 전체 10% 할인</li></ol></div>`;
-const sheet=(mode)=>`<svg viewBox="0 0 760 190" style="min-width:${big?1000:0}px;width:100%;display:block;border-radius:8px" role="img" aria-label="${mode==='day'?'낮':'지금'} 책상: ${(mode==='day'?DAY:NOW).map(k=>NAMES[k]).join(', ')}">${R(0,0,760,190,mode==='day'?'#a9dcd5':'#1d4146')}${R(0,142,760,48,mode==='day'?'#e3b384':'#a87850')}${(mode==='day'?DAY:NOW).map((k,i)=>at(k,70+i*124,156,1.15)).join('')}</svg>`;
+const sheet=(mode)=>`<svg viewBox="0 0 760 190" style="min-width:${big?1000:0}px;width:100%;display:block;border-radius:8px" role="img" aria-label="${mode==='day'?'낮':'지금'} 책상: ${(mode==='day'?DAY:NOW).map(k=>NAMES[k]+(mode==='day'?'':' 비품 번호 '+NO[k])).join(', ')}">${R(0,0,760,190,mode==='day'?'#a9dcd5':'#1d4146')}${R(0,142,760,48,mode==='day'?'#e3b384':'#a87850')}${(mode==='day'?DAY:NOW).map((k,i)=>at(k,70+i*124,156,1.15,mode==='day')).join('')}</svg>`;
 
 const look=m=>`<button id="big" aria-pressed="${big}">크게 보기</button><div class="scroll" style="margin-top:10px">${sheet(m)}</div>`;
 const VIEW={
@@ -252,7 +255,7 @@ desk:()=>({t:'책상 위 물건',h:look('now')}),
  reset:()=>({t:'처음부터 다시 할까요?',h:`<p>푼 퍼즐과 도장이 모두 지워진다.</p><div class="row"><button class="go" id="yes">다시 시작</button><button id="no">계속하기</button></div>`})
 };
 const HINT={
- desk:['잠긴 컴퓨터','낮에 찍은 사진이 있었죠.','무엇이 옮겨졌나요? 셀 수 있는 부분이 있습니다.','옮겨진 것은 펜, 화분, 머그컵입니다. 지금 놓인 순서로 읽으세요.'],
+ desk:['잠긴 컴퓨터','낮에 찍은 사진이 있었죠.','무엇이 옮겨졌나요? 물건에 붙은 스티커도 살펴보세요.','옮겨진 것은 펜, 화분, 머그컵입니다. 스티커 번호를 왼쪽부터 읽으세요.'],
  call:['부재중 전화','전화기 쪽지에는 번호, 사람, 도장이 함께 있습니다.','24번은 자리표의 어디일까요? 도장 글자는 이름 어디에 있나요?','11은 1팀 1번 자리입니다. 세 사람의 도장을 전화 온 순서로 읽으세요.'],
  water:['선물을 둔 곳','답장에 적은 곳으로 가 보세요.','정수기를 살펴보세요.'],
  box:['무인 매대의 돈통','영수증에서 번진 숫자를 떠올려 보세요.','할인은 적힌 순서대로 적용됩니다.','10% 할인은 받지 못한 손님입니다. 얼마를 돌려받았을까요?'],
@@ -276,7 +279,7 @@ function touch(id){
 function wrong(t){note=t;tone('no');again();const i=$('#body input');if(i){i.focus()}}
 function check(id,v){
   v=v.replace(/[\s,]/g,'');
-  if(id==='desk'){if(v!==ANSWER.desk)return wrong(v==='427'?'틀렸다. 그런데 아주 먼 답은 아닌 것 같다.':'비밀번호가 맞지 않습니다.');S.desk=true;save();draw();tone('ok');return open('pc')}
+  if(id==='desk'){if(v!==ANSWER.desk)return wrong('비밀번호가 맞지 않습니다.');S.desk=true;save();draw();tone('ok');return open('pc')}
   if(id==='call'){if(v!==ANSWER.call)return wrong('“거긴 아닌데?”라는 답이 왔다.');S.call=true;save();draw();tone('ok');close();return say('답장을 보내자마자 읽음 표시가 떴다.')}
   if(id==='box'){if(v!==ANSWER.box)return wrong(['5100','4330','5410','3700'].includes(v)?'덜컥. 거의 열릴 뻔했다.':'꿈쩍도 하지 않는다.');S.box=true;S.seq=[];save();draw();tone('ok');return open('sound')}
 }
