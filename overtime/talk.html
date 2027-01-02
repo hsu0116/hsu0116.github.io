@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>야근톡</title>
+<meta name="claude:search" content="한국어 카톡 방탈출 형식의 퀴즈 게임. 채팅방 커버 그림 한 장이 문제이고 참여코드가 답이다. 방 열 개를 차례로 들어가 막차 전에 퇴근한다. 밤 사무실 배경의 메신저 화면.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Do+Hyeon&family=IBM+Plex+Sans+KR:wght@400;600&display=swap">
+<style>
+:root{color-scheme:light;--deep:#0c1f22;--dark:#153034;--mid:#2b565a;--mint:#cfeee3;--paper:#f4ecd9;--ink:#1c2b2d;--soft:#56696b;--red:#d93a25}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0}
+body{background:var(--deep);color:var(--ink);font:16px/1.55 'IBM Plex Sans KR','Apple SD Gothic Neo','Malgun Gothic',sans-serif;word-break:keep-all;overflow-wrap:anywhere}
+#app{max-width:460px;height:100dvh;margin:auto;background:#fff;display:grid;grid-template-rows:auto minmax(0,1fr) auto;overflow:hidden}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;min-height:44px;border:0;border-radius:10px;padding:8px 14px;background:#e6efec}
+button:hover{background:#d5e4df}
+.go{background:var(--red);color:#fff;font-weight:600}.go:hover{background:#b92e1b}
+:focus-visible{outline:3px solid #1c7f86;outline-offset:2px}
+h1,h2{font:400 26px/1.2 'Do Hyeon',sans-serif;margin:0}
+p{margin:0}
+header{display:flex;align-items:center;gap:8px;padding:10px 12px;min-height:64px}
+header h1{flex:1}
+header time{font:400 22px/1 'Do Hyeon',sans-serif;color:var(--soft);padding-right:4px}
+main{overflow-y:auto;overscroll-behavior:contain}
+footer:empty{display:none}
+.ic{width:44px;padding:0;background:none;font-size:22px}
+
+/* 목록 */
+.sec{padding:14px 16px 4px;color:var(--soft);font-size:14px}
+.row{display:grid;grid-template-columns:56px 1fr auto;gap:12px;align-items:center;width:100%;text-align:left;background:none;border-radius:0;padding:10px 16px}
+.row svg{width:56px;height:56px;border-radius:18px;display:block}
+.row b{display:block;font-weight:600}.row small{display:block;font-size:14px;color:var(--soft);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row code{font:600 15px 'IBM Plex Sans KR',monospace;color:#1a6b70}
+.new{background:var(--red);color:#fff;font-size:13px;border-radius:12px;padding:1px 9px}
+.links{display:flex;gap:8px;padding:16px;flex-wrap:wrap}
+
+/* 커버: 그림 한 장이 문제 */
+.cover{background:var(--dark);color:#eef6f3;min-height:100%;padding-bottom:16px}
+.cover>svg{display:block;width:100%;max-height:62dvh;background:var(--mid)}
+.cover .in{padding:16px 16px 0;display:grid;gap:12px}
+.cover p{color:#bcd3ce}
+.cover h2{font-size:30px}
+form{display:flex;gap:8px}
+input{flex:1;height:50px;border:2px solid #fff;border-radius:10px;padding:0 14px;background:#fff;color:var(--ink);font-size:18px;letter-spacing:.08em}
+form button{height:50px}
+#msg{min-height:25px;color:#ffc2b5}
+.shake{animation:sh .3s}@keyframes sh{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.cover button:not(.go){background:var(--mid);color:#fff}.cover button:not(.go):hover{background:#386b70}
+.tools{display:flex;gap:8px;flex-wrap:wrap}
+.hint{background:#0d2226;border-radius:10px;padding:10px 14px;color:#eef6f3}
+.hint+.hint{margin-top:6px}
+.codes{display:grid;grid-template-columns:1fr 1fr;gap:4px 16px;background:#0d2226;border-radius:10px;padding:10px 14px}
+.codes b{letter-spacing:.14em;font-weight:600}
+
+/* 채팅방 */
+.chat{background:#bdd6d1;min-height:100%;padding:12px;display:flex;flex-direction:column;gap:8px}
+.notice{background:#fff;border-radius:10px;padding:10px 14px;font-size:15px}
+.who{font-size:14px;color:#33484a;margin:6px 0 2px}
+.b{background:#fff;border-radius:4px 14px 14px 14px;padding:8px 13px;width:fit-content;max-width:82%}
+.me{align-self:flex-end;background:var(--paper);border-radius:14px 4px 14px 14px}
+.sys{align-self:center;background:#0c1f2222;border-radius:14px;padding:3px 14px;font-size:14px}
+.card{background:#fff;border-radius:14px;overflow:hidden;width:250px;max-width:82%;padding:0;text-align:left}
+.card svg{display:block;width:100%;height:130px;background:var(--mid)}
+.card span{display:block;padding:10px 14px}
+.pop{animation:pop .25s both}@keyframes pop{from{opacity:0;transform:translateY(8px)}}
+.type{padding:10px 12px;background:#fff;color:var(--soft);font-size:15px}
+/* 시작·끝 */
+.full{background:var(--dark);color:#eef6f3;min-height:100%;display:flex;flex-direction:column}
+.full svg{width:100%;flex:1;min-height:220px;max-height:54dvh}
+.full .in{padding:20px;display:grid;gap:14px;justify-items:start}
+.full h2{font-size:46px;line-height:1}
+.full button:not(.go){background:var(--mid);color:#fff}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+</head>
+<body>
+<div id="app"><header id="top"></header><main id="main" tabindex="-1" style="outline:none"></main><footer id="foot"></footer></div>
+<script>
+const $=s=>document.querySelector(s);
+const rep=(n,f)=>Array.from({length:n},(_,i)=>f(i)).join('');
+const R=(x,y,w,h,f,r=0,e='')=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${f}" rx="${r}" ${e}/>`;
+const T=(x,y,t,s=18,f='#1c2b2d',e='')=>`<text x="${x}" y="${y}" font-size="${s}" fill="${f}" ${e.includes('text-anchor')?'':'text-anchor="middle"'} ${e}>${t}</text>`;
+const C=(x,y,r,f,e='')=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${f}" ${e}/>`;
+const DH=`font-family="'Do Hyeon',sans-serif"`;
+const L='text-anchor="start"';
+const svg=(body,label)=>`<svg viewBox="0 0 360 330" role="img" aria-label="${label}" font-family="'IBM Plex Sans KR',sans-serif">${body}</svg>`;
+
+/* ---------- 커버 그림 ---------- */
+const dish=(x,y,top)=>C(x,y,44,'#fff')+C(x,y,35,'#e8ded0')+top;
+function c1(){
+  const x=[98,262,98,262],y=[92,92,222,222],n=['칠리새우','구운계란','팔보채','육개장'];
+  const f=[
+    [[-14,-8],[12,-10],[0,12]].map(([a,b])=>`<path d="M${98+a-11} ${92+b+5}a12 12 0 1 1 20 3" fill="none" stroke="#e5633d" stroke-width="8" stroke-linecap="round"/>`).join(''),
+    [[-13,2],[13,2]].map(([a,b])=>`<ellipse cx="${262+a}" cy="${92+b}" rx="12" ry="16" fill="#b9774a"/><ellipse cx="${258+a}" cy="${86+b}" rx="3" ry="5" fill="#d8a078"/>`).join(''),
+    C(88,214,10,'#5d9b62')+C(108,216,9,'#f2a65a')+C(98,232,10,'#e9d9a6')+C(82,232,6,'#c9533c')+C(115,232,7,'#5d9b62'),
+    C(262,222,31,'#b9321f')+rep(4,i=>R(244+i*9,210+(i%2)*9,4,18,'#6ea35f',2))+C(252,232,5,'#f0c9a0')];
+  return svg(R(0,0,360,330,'#8a5a3c')+rep(6,i=>R(0,54*i+50,360,2,'#754a30'))+R(16,14,328,302,'#a87450',10)+x.map((a,i)=>dish(a,y[i],f[i])+R(a-50,y[i]+50,100,26,'#f4ecd9',5)+T(a,y[i]+69,n[i],17)).join(''),'회식 상에 접시 네 개가 차례로 놓여 있다. 칠리새우, 구운계란, 팔보채, 육개장');
+}
+function c2(){
+  const k=[10,9,7];
+  return svg(R(0,0,360,330,'#bdd6d1')+C(44,62,24,'#31595d')+C(44,55,9,'#f0c9a0')+`<path d="M28 80a16 14 0 0 1 32 0z" fill="#f0c9a0"/>`+T(78,50,'부장님',15,'#33484a',L)
+   +R(78,60,232,64,'#fff',16)+T(194,101,'나 먼저 ㅗㅐㅡㄷ',26)+T(330,121,'18:00',13,'#33484a')
+   +R(22,176,316,142,'#31595d',14)+k.map((n,r)=>rep(n,i=>R(34+r*14+i*29.5,188+r*32,25,27,'#f4ecd9',5))).join('')+R(108,287,146,22,'#f4ecd9',5),'부장님이 18시에 보낸 메시지: 나 먼저 ㅗㅐㅡㄷ. 아래에는 글자가 지워진 키보드가 있다');
+}
+const SEG={0:'abcdef',5:'afgcd',8:'abcdefg'};
+function seg(d,x,y){const p={a:[4,0,22,5],g:[4,24,22,5],d:[4,48,22,5],f:[0,4,5,21],b:[25,4,5,21],e:[0,28,5,21],c:[25,28,5,21]};return [...SEG[d]].map(k=>R(x+p[k][0],y+p[k][1],p[k][2],p[k][3],'#16302a',2)).join('')}
+function c3(){
+  return svg(R(0,0,360,330,'#c98f63')+R(0,0,360,70,'#1b3c40')
+   +`<path d="M84 70C84 22 128 8 180 8s96 14 96 62z" fill="#3c4f66"/><path d="M152 12l28 46 28-46z" fill="#fff"/><path d="M174 26h12l6 34-12 10-12-10z" fill="#d93a25"/>`
+   +`<path d="M96 62C70 96 82 118 104 116l14-8-8-46z" fill="#3c4f66"/><path d="M264 62c26 34 14 56-8 54l-14-8 8-46z" fill="#3c4f66"/>`+C(114,118,13,'#f0c9a0')+C(246,118,13,'#f0c9a0')
+   +R(104,134,152,180,'#1c2b2d',14)+R(116,146,128,70,'#b9d3ab',6)+[5,5,0,8].map((d,i)=>`<g transform="translate(${124+i*30} 159) scale(.8)">${seg(d,0,0)}</g>`).join('')
+   +rep(12,i=>R(118+(i%4)*32,228+(i/4|0)*27,26,20,i%4===3?'#d98a3d':'#5d7577',5))
+   +C(308,216,26,'#fff')+C(308,216,20,'#6b4630')+`<g transform="rotate(-8 48 236)">${R(18,190,62,86,'#f4ecd9',3)}${rep(5,i=>R(27,204+i*13,[42,30,38,24,34][i],4,'#1c2b2d55'))}</g>`,'책상 가운데 계산기에 5508이 떠 있다. 맞은편에는 넥타이를 맨 사람이 앉아 있다');
+}
+function c4(){
+  const n=['1','2','3','4','5','6','7','8','9','*','0','#'];
+  return svg(R(0,0,360,330,'#8a5a3c')+R(14,20,172,292,'#1c2b2d',18)+R(28,34,144,44,'#a9dcd5',6)+T(100,63,'부재중 4통',20)
+   +n.map((t,i)=>R(30+(i%3)*49,92+(i/3|0)*53,42,44,'#f4ecd9',9)+T(51+(i%3)*49,122+(i/3|0)*53,t,22)).join('')
+   +`<g transform="rotate(2 272 166)">${R(200,54,146,214,'#ffe36e',2)}${T(273,86,'걸려 온 번호',17)}${['3214789','7412369 · 456','14789','14789'].map((t,i)=>T(211,126+i*38,(i+1)+'. '+t,15.5,'#1c2b2d',L)).join('')}</g>`,'전화기 숫자판 옆에 걸려 온 번호가 적힌 쪽지. 1번 3214789, 2번 7412369 그리고 456, 3번 14789, 4번 14789');
+}
+function c5(){
+  const v=[1,2,3,0,19,12,5,5,16],n=['A팀','B팀','C팀','···','?','?','?','?','?'];
+  return svg(R(0,0,360,330,'#f4ecd9')+T(180,38,'이번 주 팀별 야근 시간',22,'#1c2b2d',DH)+R(20,280,320,3,'#1c2b2d')
+   +v.map((h,i)=>{const x=24+i*35.5;return (h?R(x+3,280-h*10.5,26,h*10.5,i<3?'#7fa9a5':'#d93a25',3)+T(x+16,272-h*10.5,h,17):'')+T(x+16,304,n[i],15)}).join(''),'팀별 야근 시간 막대그래프. A팀 1, B팀 2, C팀 3, 중간 생략, 이름이 물음표인 다섯 팀은 차례로 19, 12, 5, 5, 16');
+}
+function c6(){
+  const g=[['8034',1,0],['5461',1,0],['4186',0,0],['8720',0,3]];
+  const dot=(x,y,n,c,m)=>rep(m,i=>C(x+i*18,y,7,i<n?c:'#31595d'));
+  return svg(R(0,0,360,330,'#0c1f22')+R(20,16,320,298,'#153034',16)+T(180,54,'회의실 도어록 기록',24,'#eef6f3',DH)+T(232,86,'S',17,'#f6d45c')+T(290,86,'B',17,'#7fd29b')
+   +g.map(([t,s,b],i)=>R(36,98+i*50,288,42,'#0d2226',8)+T(56,127+i*50,t,26,'#eef6f3',L+' letter-spacing="7"')+dot(214,119+i*50,s,'#f6d45c',3)+dot(272,119+i*50,b,'#7fd29b',3)).join(''),'회의실 도어록 기록. 8034는 S 1개. 5461은 S 1개. 4186은 없음. 8720은 B 3개');
+}
+function c7(){
+  const p=[['김대리','3','#d98a3d'],['박과장','8','#3c4f66'],['최사원','1','#5d9b62'],['남부장','6','#a5473a']];
+  const s=[['김','내가 나갈 때 박과장님은 없던데요'],['남','내가 나가니까 딱 둘 남더군'],['최','저는 처음도 마지막도 아니에요'],['박','다들 고생했어요']];
+  return svg(R(0,0,360,330,'#bdd6d1')+p.map(([n,d,c],i)=>{const x=12+i*85;return R(x+36,0,8,20,'#31595d')+R(x,18,80,108,'#fff',8)+R(x,18,80,16,c,6)+C(x+40,57,13,'#f0c9a0')+`<path d="M${x+22} 84a18 15 0 0 1 36 0z" fill="${c}"/>`+T(x+40,101,n,14)+T(x+40,119,'사번 '+d,14)}).join('')
+   +s.map(([a,t],i)=>C(28,158+i*44,15,p.find(q=>q[0][0]===a)[2])+T(28,163+i*44,a,14,'#fff')+R(52,141+i*44,t.length*13.2+26,34,'#fff',12)+T(66,164+i*44,t,15,'#1c2b2d',L)).join(''),'사원증 네 장과 대화. 김대리 사번 3, 박과장 사번 8, 최사원 사번 1, 남부장 사번 6. 김: 내가 나갈 때 박과장님은 없던데요. 남: 내가 나가니까 딱 둘 남더군. 최: 저는 처음도 마지막도 아니에요. 박: 다들 고생했어요');
+}
+const PIX={2:['111','001','111','100','111'],3:['111','001','111','001','111'],5:['111','100','111','001','111'],0:['111','101','101','101','111']};
+function c8(){
+  const W=17,H=7,word=[2,3,5,0];let r=29;const rnd=()=>(r=r*1103515245+12345&0x7fffffff)/0x7fffffff;
+  const gone=(x,y)=>{const i=(x-1)/4|0,c=(x-1)%4;return x>0&&x<16&&y>0&&y<6&&c<3&&PIX[word[i]][y-1][c]==='1'};
+  const a=[];for(let y=0;y<H;y++)for(let x=0;x<W;x++)a.push(gone(x,y)?2:rnd()<.42?1:0);
+  const b=(oy,late,t)=>R(0,oy,360,162,'#0e2530')+R(14,oy+26,332,136,'#203e49',4)+T(18,oy+20,t,17,'#eef6f3',L+' '+DH)+a.map((v,i)=>R(23+(i%W)*18.6,oy+34+(i/W|0)*17.8,14,12.5,v===1||(v===2&&!late)?'#ffd98a':'#122a33',1)).join('');
+  return svg(R(0,0,360,330,'#0c1f22')+b(2,false,'21:00')+b(168,true,'22:00'),'같은 건물의 21시와 22시 모습. 22시에 불이 꺼진 창을 이으면 숫자 네 개, 2 3 5 0 모양이 된다');
+}
+function c9(){
+  const b=[9,8,7,6,5,3,2,1];const ar=[[2,1],[3,0],[5,1],[4,0]];
+  const tri=(x,y,u)=>`<path d="${u?`M${x} ${y+9}h20l-10-18z`:`M${x} ${y-9}h20l-10 18z`}" fill="${u?'#7fd29b':'#ff8f78'}"/>`;
+  return svg(R(0,0,360,330,'#5f7a7d')+R(18,16,138,298,'#c8d5d3',12)+R(38,30,98,44,'#1c2b2d',6)+T(87,63,'2',32,'#ff8f78',DH)
+   +b.map((n,i)=>{const x=i%2?112:62,y=104+(i/2|0)*54;return C(x,y,21,'#fff','stroke="#7d9496" stroke-width="3"')+T(x,y+8,n,22)}).join('')
+   +R(172,16,172,298,'#153034',12)+ar.map(([n,u],i)=>rep(n,k=>tri(188+k*29,58+i*70,u))+(i<3?R(188,92+i*70,140,2,'#31595d'):'')).join(''),'엘리베이터. 지금 2층이고 버튼은 1, 2, 3, 5, 6, 7, 8, 9가 있다. 운행 기록은 위 2번, 아래 3번, 위 5번, 아래 4번');
+}
+function c10(){
+  const q=[[2,4,4],[3,4,3],[4,4,1],[4,4,2],[5,5,5],[5,5,3]];
+  return svg(R(0,0,360,330,'#0c1f22')+R(30,10,300,320,'#31595d',10)+R(44,24,272,306,'#153034',6)+T(180,52,'퇴근 승인',24,'#ff8f78',DH)
+   +q.map(([n,m,k],i)=>{const y=64+i*42;return R(66,y,40,34,'#f4ecd9',5)+T(86,y+25,n,22,'#1c2b2d',DH)+rep(m,j=>R(124+j*36,y,30,34,j+1===k?'#d93a25':'#2b565a',5))}).join(''),'로비 출입문의 퇴근 승인 판. 여섯 줄이 있고 줄마다 방 번호와 칸이 있다. '+q.map(([n,m,k])=>`${n}번, ${m}칸 중 ${k}번째가 빨간색`).join('. '));
+}
+
+/* ---------- 방 열 개 ---------- */
+// code는 실제 오픈채팅 참여코드처럼 영문 소문자·숫자 4~8자
+const ROOMS=[
+ {t:'오늘 회식, 네 접시',at:'21:40',art:c1,code:'7986',say:{},
+  hint:['메뉴를 소리 내어 읽어 보세요.','이름의 첫 글자에 공통점이 있습니다.','칠은 7입니다.'],
+  chat:[['남부장','다들 접시 비웠지?'],['최사원','신입님은 아직 사무실이래요.'],['나','보고서가… 안 끝나서요.'],['최사원','막차는 타셔야죠. 퇴근하려면 승인이 필요한데, 방을 하나씩 찾아가 보세요.']]},
+ {t:'6시 정각',at:'21:52',art:c2,code:'home',say:{'ㅗㅐㅡㄷ':'그대로는 들어가지 않네요.'},
+  hint:['부장님이 급하게 치느라 놓친 것이 있습니다.','키보드의 한/영 키를 떠올려 보세요.','ㅗ가 있는 자리에는 h가 있습니다.'],
+  chat:[['남부장','어, 들켰네.'],['나','부장님, 승인은 해 주고 가셔야죠.'],['남부장','내 자리 계산기 옆에 뒀어. 맞은편에 앉아서 찾아봐.']]},
+ {t:'계산기 너머의 사람',at:'22:03',art:c3,code:'boss',say:{'5508':'내 쪽에서 본 모습이네요.','8055':'거의 다 왔어요. 이 방이 찾는 건 사람이에요.'},
+  hint:['맞은편 사람에게는 어떻게 보일까요?','화면을 거꾸로 돌려 보세요. 숫자가 글자로 보입니다.','8은 B, 5는 S로 읽습니다.'],
+  chat:[['남부장','그래, 나야.'],['나','승인 도장은요?'],['남부장','경영지원팀 배대리가 갖고 있을걸. 아까 전화가 왔던데.']]},
+ {t:'부재중 전화 네 통',at:'22:10',art:c4,code:'call',say:{},
+  hint:['번호가 이상합니다. 진짜 전화번호가 아닐지도 몰라요.','숫자판 위에서 손가락을 움직여 보세요.','한 통이 알파벳 한 글자입니다. 세 번째는 L입니다.'],
+  chat:[['배대리','드디어 받으셨네요!'],['배대리','승인하려면 회의실 기록이 필요해요. 회의실 쪽 방으로 가 보세요.'],['나','회의실은 잠겨 있지 않나요?'],['배대리','그래서 전화했죠.']]},
+ {t:'우리 회사에 부족한 것',at:'22:18',art:c5,code:'sleep',say:{},
+  hint:['이름이 지워진 팀은 몇 번째 팀일까요?','A팀은 1시간, B팀은 2시간입니다.','12시간 야근한 팀은 L팀입니다.'],
+  chat:[['최사원','맞아요. 잠이 부족해요.'],['배대리','그래프를 만든 사람도 졸고 있었대요.'],['최사원','회의실 문은 아까 누가 몇 번 눌러 보던데요?']]},
+ {t:'네 번 틀린 사람',at:'22:31',art:c6,code:'5072',say:{},
+  hint:['S와 B는 야구에서 온 표시입니다.','S는 숫자와 자리가 모두 맞은 것, B는 숫자만 맞은 것입니다.','4186에는 맞는 숫자가 하나도 없습니다. 이 네 숫자를 먼저 지우세요.'],
+  chat:[['나','열렸다.'],['배대리','안에 누구 있어요?'],['나','아무도 없어요. 사원증 네 개만 있는데요.'],['배대리','퇴근한 순서대로 정리해 주세요.']]},
+ {t:'퇴근한 순서대로',at:'22:44',art:c7,code:'8613',say:{'3816':'사원증이 놓인 순서네요.'},
+  hint:['네 사람의 순서를 먼저 정해 보세요.','남부장이 나가고 둘이 남았다면 남부장은 두 번째입니다.','첫 번째는 박과장입니다. 순서대로 사번을 읽으세요.'],
+  chat:[['김대리','제가 마지막이었죠. 불은 제가 껐어요.'],['나','지금 창밖에도 불 켜진 데가 많네요.'],['김대리','한 시간 전에는 더 많았어요.']]},
+ {t:'건너편에서 먼저 나간 사람들',at:'22:57',art:c8,code:'2350',say:{},
+  hint:['두 그림은 같은 건물입니다.','21시에는 켜져 있었지만 22시에는 꺼진 창을 찾아보세요.','꺼진 창을 칠하면 숫자 네 개가 보입니다. 첫 숫자는 2입니다.'],
+  chat:[['배대리','막차가 그 시간이에요.'],['나','한 시간도 안 남았네요!'],['배대리','회의실 기록은 확인했어요. 엘리베이터 타고 로비로 내려가세요.']]},
+ {t:'엘리베이터가 선 층',at:'23:10',art:c9,code:'5172',say:{'4162':'이 건물에 4층이 있었나요?'},
+  hint:['화살표 하나가 한 층입니다. 2층에서 출발합니다.','버튼을 잘 보세요. 없는 층이 있습니다.','3층 바로 위는 5층입니다. 멈춘 층을 차례로 적으세요.'],
+  chat:[['경비원','아직 안 가셨어요?'],['나','지금 나가려고요. 문 좀 열어 주세요.'],['경비원','퇴근 승인이 있어야 열려요. 지나온 방을 잘 떠올려 보세요.']]},
+ {t:'마지막 문',at:'23:20',art:c10,code:'escape',say:{},
+  hint:['왼쪽 숫자는 방 번호입니다.','방마다 입력했던 코드가 칸에 한 글자씩 들어갑니다.','2번 방의 네 번째 글자는 e입니다.'],
+  chat:[]}
+];
+const SECT={0:'사무실',4:'회의실',8:'로비'};
+const KEY='overtime-talk-v1';
+const fresh=()=>({n:0,hints:ROOMS.map(()=>0),t0:0,t1:0});
+let S=fresh();
+try{const o=JSON.parse(localStorage.getItem(KEY));if(o&&Number.isInteger(o.n)&&o.n>=0&&o.n<=10&&o.hints?.length===10)S={...fresh(),...o}}catch{}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch{}};
+let codesOpen=false,timers=[];
+const art=ROOMS.map(r=>r.art());
+const top_=(h,back,at)=>{$('#top').innerHTML=(back?'<button class="ic" data-go="list" aria-label="목록으로">←</button>':'')+`<h1>${h}</h1>`+(at?`<time>${at}</time>`:'')};
+const show=(html,foot='')=>{timers.forEach(clearTimeout);timers=[];$('#main').innerHTML=html;$('#foot').innerHTML=foot;$('#main').scrollTop=0;$('#main').focus({preventScroll:true})};
+const city=svg(R(0,0,360,330,'#0c1f22')+rep(9,i=>{const h=[150,210,120,250,180,230,140,200,160][i];return R(i*40,330-h,38,h,'#1b3c40')+rep((h/24|0)*2,k=>R(i*40+6+(k%2)*15,340-h+(k/2|0)*24,10,13,(i*7+k*5)%6<2?'#ffd98a':'#122a33',1))})+C(300,48,20,'#f4ecd9'),'밤늦은 도시의 사무실 건물들');
+
+function start(){
+  top_('야근톡',false,'21:40');
+  show(`<div class="full">${city}<div class="in"><h2>야근 탈출</h2><p>밤 9시 40분. 사무실에는 나 혼자고, 막차는 11시 50분이다. 그때 휴대전화가 울렸다.</p><p>커버 그림을 보고 참여코드를 알아내면 방에 들어갈 수 있다. 코드는 영문 소문자나 숫자 4~8자다.</p><button class="go" data-act="begin">메시지 확인하기</button></div></div>`);
+}
+function list(){
+  if(!S.t0)return start();
+  const end=S.n===10;
+  top_('야근톡',false,end?'23:31':ROOMS[S.n].at);
+  let h='';
+  ROOMS.forEach((r,i)=>{
+    if(i>S.n)return;
+    if(SECT[i])h+=`<div class="sec">${SECT[i]}</div>`;
+    const done=i<S.n;
+    h+=`<button class="row" data-go="${done?(i===9?'end':'chat'):'cover'}" data-i="${i}">${art[i]}<span><b>${i+1}. ${r.t}</b><small>${done?(r.chat.length?r.chat.at(-1)[1]:'퇴근했습니다.'):'참여코드를 입력해 주세요'}</small></span>${done?`<code aria-label="참여코드 ${r.code}">${r.code}</code>`:'<span class="new">새 방</span>'}</button>`;
+  });
+  show(h+'<div class="links"><button data-act="reset">처음부터 다시 하기</button></div>');
+}
+const codes=()=>`<div class="codes">${ROOMS.slice(0,S.n).map((r,i)=>`<span>${i+1}번 <b>${r.code}</b></span>`).join('')}</div>`;
+function tools(i){
+  const r=ROOMS[i],n=S.hints[i];
+  $('#tools').innerHTML=(n?`<div role="status">${r.hint.slice(0,n).map(x=>`<p class="hint">${x}</p>`).join('')}</div>`:'')
+   +`<div class="tools">${n<3?`<button data-act="hint">${n?'힌트 더 보기':'힌트 보기'} (${n}/3)</button>`:''}${S.n?`<button data-act="codes" aria-expanded="${codesOpen}">지난 코드</button>`:''}</div>`+(codesOpen&&S.n?codes():'');
+}
+function cover(){
+  const i=S.n;if(i>9)return ending();
+  const r=ROOMS[i];codesOpen=false;
+  top_(`${i+1}번 방`,true,r.at);
+  show(`<div class="cover">${art[i]}<div class="in"><h2>${r.t}</h2><form id="f"><input id="code" aria-label="참여코드" placeholder="참여코드" maxlength="8" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" enterkeyhint="go"><button class="go">참여하기</button></form><p id="msg" role="status"></p><div id="tools" style="display:grid;gap:10px"></div></div></div>`);
+  tools(i);
+}
+function enter(v){
+  const i=S.n,r=ROOMS[i];v=v.trim().toLowerCase();
+  const no=t=>{$('#msg').textContent=t;const f=$('#f');f.classList.remove('shake');void f.offsetWidth;f.classList.add('shake')};
+  if(!v)return no('참여코드를 입력해 주세요.');
+  if(v===r.code){S.n++;if(S.n===10){S.t1=Date.now();save();return ending()}save();return chat(i,true)}
+  if(r.say[v])return no(r.say[v]);
+  if(!/^[a-z0-9]+$/.test(v))return no('영문과 숫자만 입력할 수 있어요.');
+  if(v.length<4)return no('참여코드는 4자 이상이에요.');
+  no('참여코드가 일치하지 않아요.');
+}
+function chat(i,live){
+  const r=ROOMS[i],nx=ROOMS[i+1];
+  top_(r.t,true,r.at);
+  const out=[`<p class="sys">참여코드 ${r.code} 확인. 채팅방에 들어왔습니다.</p>`];
+  let last='';
+  r.chat.forEach(([w,t])=>{out.push(w==='나'?`<p class="b me">${t}</p>`:`<div>${w!==last?`<p class="who">${w}</p>`:''}<p class="b">${t}</p></div>`);last=w});
+  const w=r.chat.findLast(x=>x[0]!=='나')[0];
+  out.push(`<button class="card" data-go="${i+1<S.n?(i===8?'end':'chat'):'cover'}" data-i="${i+1}" aria-label="${w}이 보낸 다음 방 링크: ${nx.t}">${art[i+1]}<span><b>${nx.t}</b><br>다음 방 들어가기</span></button>`);
+  show(`<div class="chat" id="log" role="log"></div>`,'<p class="type">읽기 전용 채팅방입니다</p>');
+  const add=(h,a)=>{const d=document.createElement('template');d.innerHTML=h;const e=d.content.firstChild;if(a)e.classList.add('pop');$('#log').append(e);if(a)$('#main').scrollTop=1e6};
+  if(!live||matchMedia('(prefers-reduced-motion:reduce)').matches)out.forEach(h=>add(h));
+  else out.forEach((h,k)=>timers.push(setTimeout(()=>add(h,true),k*650)));
+}
+function ending(){
+  const m=Math.max(1,Math.round((S.t1-S.t0)/60000)),h=S.hints.reduce((a,b)=>a+b,0);
+  top_('퇴근 승인',true,'23:31');
+  show(`<div class="full">${city}<div class="in"><h2>탈출 성공!</h2><p>로비 문이 열렸다. 막차까지 19분. 뛰지 않아도 된다.</p><p>${h?`힌트 ${h}번으로`:'힌트 없이'} 방 열 개를 모두 통과했다. 시작부터 ${m<60?m+'분':(m/60|0)+'시간 '+m%60+'분'} 걸렸다.</p><p>남부장: “수고했어. 내일은 나도 ㅗㅐㅡㄷ 안 할게.”</p><button data-go="list">지나온 방 보기</button></div></div>`);
+}
+document.addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;
+  const g=b.dataset.go,a=b.dataset.act;
+  if(g==='list')list();
+  if(g==='cover')cover();
+  if(g==='end')ending();
+  if(g==='chat')chat(+b.dataset.i);
+  if(a==='begin'){S.t0=Date.now();save();cover()}
+  if(a==='hint'){S.hints[S.n]++;save();tools(S.n);($('[data-act=hint]')||$('#code')).focus({preventScroll:true})}
+  if(a==='codes'){codesOpen=!codesOpen;tools(S.n);$('[data-act=codes]').focus()}
+  if(a==='reset'){if(b.dataset.sure){S=fresh();save();start()}else{b.dataset.sure=1;b.textContent='기록이 지워집니다. 한 번 더 누르면 다시 시작';b.className='go'}}
+});
+document.addEventListener('submit',e=>{e.preventDefault();enter($('#code').value)});
+list();
+</script>
+</body>
+</html>
