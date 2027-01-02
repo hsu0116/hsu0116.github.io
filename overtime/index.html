@@ -110,7 +110,7 @@ td b{display:block;font-size:17px}td span{font-size:14px;color:#52615f}
 {
 const $=s=>document.querySelector(s), KEY='overtime-office-v1';
 const ANSWER={desk:'742',call:'정수기',box:'4900',sound:['micro','water','fridge','coffee']};
-const fresh=()=>({begun:false,dir:0,desk:false,call:false,found:false,box:false,sound:false,out:false,photo:false,seat:false,phone:false,sale:false,hints:{},time:0,mute:false,calm:matchMedia('(prefers-reduced-motion:reduce)').matches,seq:[]});
+const fresh=()=>({begun:false,dir:0,desk:false,call:false,found:false,box:false,sound:false,out:false,photo:false,stock:false,seat:false,phone:false,sale:false,hints:{},time:0,mute:false,calm:matchMedia('(prefers-reduced-motion:reduce)').matches,seq:[]});
 let S=fresh(), angle=0, view=null, busy=false;
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch{}};
 
@@ -130,11 +130,10 @@ const ITEM={
  clip:()=>rep(4,i=>`<path d="M${-27+i*15}-38v-14a5 5 0 0 1 10 0v14" fill="none" stroke="#dfe9e6" stroke-width="3"/>`)+R(-38,-40,76,40,'#3fa7a0',4)+R(-38,-40,76,8,'#2b7f7a',3)
 };
 const NAMES={pen:'펜',plant:'화분',mug:'머그컵',book:'책',memo:'포스트잇',clip:'클립'};
-// 비품 번호 스티커. 낮 사진에서는 흐려서 읽을 수 없다
-const NO={pen:7,plant:4,mug:2,book:3,memo:5,clip:6};
-const tag=(k,blur)=>`<g transform="translate(${k==='book'?14:0} ${k==='plant'?-20:k==='mug'||k==='book'?-30:k==='pen'?-25:-20})">${R(-15,-17,30,34,'#fff',2,'stroke="#1c2b2d" stroke-width="1.5"')}${R(-15,-17,30,8,'#31595d',2)}${blur?R(-8,-2,16,11,'#1c2b2d44',4):T(0,14,NO[k],25)}</g>`;
+// 탕비 코너 벽에 붙은 비품 목록. 책상에 없는 물건도 섞여 있다
+const STOCK=['스테이플러','머그컵','책','화분','포스트잇','클립','펜','가위','계산기'];
 const DAY=['plant','book','mug','memo','pen','clip'], NOW=['pen','book','plant','memo','mug','clip'];
-const at=(k,x,y,s=1,blur)=>`<g transform="translate(${x} ${y}) scale(${s})">${ITEM[k]()}${tag(k,blur)}</g>`;
+const at=(k,x,y,s=1)=>`<g transform="translate(${x} ${y}) scale(${s})">${ITEM[k]()}</g>`;
 
 const base=(extra='')=>`<defs><linearGradient id="w" x2="0" y2="1"><stop stop-color="#4b8285"/><stop offset=".65" stop-color="#2f5d61"/><stop offset="1" stop-color="#1d4146"/></linearGradient><linearGradient id="sky" x2="0" y2="1"><stop stop-color="#0b2430"/><stop offset="1" stop-color="#3d5a69"/></linearGradient><linearGradient id="st" x2="1"><stop stop-color="#dfe9e6"/><stop offset="1" stop-color="#8eaaa9"/></linearGradient><radialGradient id="lamp"><stop stop-color="#d9fff2" stop-opacity=".34"/><stop offset="1" stop-color="#d9fff2" stop-opacity="0"/></radialGradient></defs>${R(0,0,1000,600,'url(#w)')}<ellipse cx="500" cy="40" rx="520" ry="260" fill="url(#lamp)"/>${R(0,578,1000,22,'#10282b')}${extra}`;
 
@@ -146,7 +145,7 @@ const WALL=[
   +R(40,440,920,24,'#d9a777',4)+R(40,464,920,8,'#8b5f3e')+R(70,472,210,106,'#9db7b5',4)+R(720,472,210,106,'#9db7b5',4)+rep(6,i=>R(i<3?84:734,484+(i%3)*31,182,25,'#c8d9d6',3)+R(i<3?160:810,494+(i%3)*31,30,5,'#55797a',2))+R(400,472,200,106,'#0c2124')
   +hot('pc',  '모니터',378,268,244,172,R(485,404,30,30,'#213a3d')+R(440,430,120,10,'#213a3d',4)+R(386,276,228,134,'#1b2f32',8)+R(396,286,208,114,S.desk?'#d9f6ee':'#9fd8cf',3)+(S.desk?T(500,330,'부재중 전화',26)+T(500,372,S.call?'확인함':'3통',34,'#a52a18'):T(500,330,'잠김',30)+T(500,372,'□ □ □',30)))
   +hot('desk','책상 위 물건',52,350,900,96,NOW.map((k,i)=>at(k,[100,200,300,690,800,900][i],440,.86)).join(''))
-  +hot('photo','낮에 찍은 사진',640,262,130,92,`<g transform="rotate(3 705 308)">${R(650,270,110,76,'#f4ecd9',2)}${R(658,277,94,50,'#9fd1cc')}${R(658,314,94,13,'#d9a777')}${DAY.map((k,i)=>at(k,668+i*15,316,.16,true)).join('')}${R(690,263,30,14,'#ffe36ecc')}</g>`))},
+  +hot('photo','낮에 찍은 사진',640,262,130,92,`<g transform="rotate(3 705 308)">${R(650,270,110,76,'#f4ecd9',2)}${R(658,277,94,50,'#9fd1cc')}${R(658,314,94,13,'#d9a777')}${DAY.map((k,i)=>at(k,668+i*15,316,.16)).join('')}${R(690,263,30,14,'#ffe36ecc')}</g>`))},
  {name:'자리표',art:()=>base(
   hot('seat','사무실 자리표',80,70,500,300,R(90,80,480,280,'#f4ecd9',6)+T(330,122,'사무실 자리표',30)+rep(16,i=>{const x=112+(i%4)*112,y=142+(i/4|0)*52;return R(x,y,100,42,['#bfe0da','#f5c8b5','#ffe9a3','#d3dde0'][i/4|0],4)+R(x+16,y+11,68,8,'#1c2b2d99',3)+R(x+30,y+26,40,6,'#1c2b2d55',3)}))
   +R(130,470,380,16,'#d9a777',3)+R(150,486,16,92,'#8b5f3e')+R(474,486,16,92,'#8b5f3e')
@@ -158,6 +157,7 @@ const WALL=[
   +rep(30,i=>R(450+(i%10)*48,216+(i/10|0)*48,46,46,(i*3)%7<2?'#9fd1cc':'#dbeae5',2))
   +R(450,420,480,20,'#f4ecd9',3)+R(460,440,460,138,'#6da09f')+rep(3,i=>R(470+i*150,450,140,118,'#82b3b0',3)+R(590+i*150,490,6,34,'#1d4146',3))
   +hot('fridge','냉장고',72,142,196,440,R(80,150,180,428,'url(#st)',10)+R(80,296,180,5,'#55797a')+R(98,190,10,80,'#55797a',5)+R(98,330,10,120,'#55797a',5)+R(160,186,62,46,'#ffe36e',1,'transform="rotate(-4 190 210)"')+T(192,214,'이름 쓰기',14)+R(180,350,46,40,'#e5432d',2)+R(176,346,54,5,'#fff6'))
+  +hot('stock','비품 목록',290,62,142,154,`<g transform="rotate(-2 360 138)">${R(300,70,122,138,'#f4ecd9',2)}${T(361,96,'비품 목록',20)}${rep(9,i=>R(312,106+i*10.5,10,5,'#a52a18')+R(330,106+i*10.5,[70,48,34,42,62,44,30,40,52][i],5,'#1c2b2d77'))}${R(340,62,42,14,'#ffe36ecc')}</g>`)
   +hot('water','정수기',296,222,130,360,R(304,308,114,270,'url(#st)',8)+R(318,230,86,84,'#a8e2e4',18,'opacity=".9"')+R(326,256,70,8,'#fff8')+R(322,346,78,76,'#1b2f32',5)+R(338,346,14,20,'#e5432d',3)+R(370,346,14,20,'#4aa3d8',3)+R(348,388,26,30,'#f4ecd9',3)+(S.call&&!S.found?`<g transform="rotate(9 420 470)">${R(404,440,36,74,'#fff',1)}${rep(5,i=>R(409,450+i*11,26,3,'#1c2b2d88'))}</g>`:''))
   +hot('micro','전자레인지',482,312,196,110,R(490,320,180,98,'#1b2f32',6)+R(500,330,118,78,'#36565a',3)+`<path d="M506 404L560 334h20L526 404z" fill="#fff2"/>`+R(628,332,34,16,'#ff7a63',2)+rep(6,i=>R(630+(i%2)*17,358+(i/2|0)*15,12,9,'#9db7b5',2)))
   +hot('coffee','커피머신',716,272,156,150,R(724,280,140,138,'#a52a18',10)+R(724,280,140,34,'#e5432d',10)+R(748,334,92,68,'#1b1f20',4)+R(786,334,18,18,'#dfe9e6')+R(776,372,38,30,'#f4ecd9',4)+`<circle cx="748" cy="298" r="7" fill="#fff"/><circle cx="772" cy="298" r="7" fill="#62d38c"/>`))},
@@ -231,13 +231,15 @@ const calls=`<div class="screen"><h3 style="margin-top:0">부재중 전화 3통<
 const phoneNote=`<div class="row"><div class="note"><b>내선 24</b><br>문태호 대리<br>전화 부탁드립니다</div><span class="stamp" role="img" aria-label="도장 호">호</span></div>`;
 const bill=`<div class="bill"><b>양심 매대 영수증</b><div><span>컵라면 1,200원 × 2</span><span>2,400</span></div><div><span>캔커피 1,500원 × 1</span><span>1,500</span></div><div><span>초코바 800원 × 3</span><span>2,400</span></div><hr><div><span>정가 합계</span><span>6,300</span></div><div><span>할인 후 금액</span><span>(번짐)</span></div><div><span>낸 돈</span><span>10,000</span></div><div><span>거스름돈</span><span>(번짐)</span></div><div><span>금요일 21:08</span></div></div>`;
 const sale=`<div class="sale"><b>금요일 할인</b><br>위에서부터 차례로 적용합니다.<ol><li>금요일은 컵라면 반값</li><li>1번을 적용한 금액이 6,000원 이상이면 전체 10% 할인</li></ol></div>`;
-const sheet=(mode)=>`<svg viewBox="0 0 760 190" style="min-width:${big?1000:0}px;width:100%;display:block;border-radius:8px" role="img" aria-label="${mode==='day'?'낮':'지금'} 책상: ${(mode==='day'?DAY:NOW).map(k=>NAMES[k]+(mode==='day'?'':' 비품 번호 '+NO[k])).join(', ')}">${R(0,0,760,190,mode==='day'?'#a9dcd5':'#1d4146')}${R(0,142,760,48,mode==='day'?'#e3b384':'#a87850')}${(mode==='day'?DAY:NOW).map((k,i)=>at(k,70+i*124,156,1.15,mode==='day')).join('')}</svg>`;
+const sheet=(mode)=>`<svg viewBox="0 0 760 190" style="min-width:${big?1000:0}px;width:100%;display:block;border-radius:8px" role="img" aria-label="${mode==='day'?'낮':'지금'} 책상: ${(mode==='day'?DAY:NOW).map(k=>NAMES[k]).join(', ')}">${R(0,0,760,190,mode==='day'?'#a9dcd5':'#1d4146')}${R(0,142,760,48,mode==='day'?'#e3b384':'#a87850')}${(mode==='day'?DAY:NOW).map((k,i)=>at(k,70+i*124,156,1.15)).join('')}</svg>`;
 
+const stock=()=>`<table style="max-width:360px"><thead><tr><th>번호</th><th>품목</th></tr></thead><tbody>${STOCK.map((n,i)=>`<tr><td><b>${i+1}</b></td><td>${n}</td></tr>`).join('')}</tbody></table>`;
 const look=m=>`<button id="big" aria-pressed="${big}">크게 보기</button><div class="scroll" style="margin-top:10px">${sheet(m)}</div>`;
 const VIEW={
 desk:()=>({t:'책상 위 물건',h:look('now')}),
  photo:()=>{S.photo=true;save();return{t:'낮에 찍은 사진',h:look('day')+'<p>사진 뒤에는 “첫 출근 기념, 점심 먹기 전”이라고 적혀 있다.</p>'}},
  pc:()=>!S.desk?({t:'컴퓨터',h:`<div class="screen"><h3 style="margin-top:0">잠긴 화면</h3><p>비밀번호 힌트: 자리를 옮긴 것들</p>${entry('desk',3,'비밀번호',1)}</div>`}):({t:'컴퓨터',h:calls+(S.call?'<p>보낸 답장: 정수기</p>':entry('call',3,'답장: “혹시 거기가…”'))}),
+ stock:()=>{S.stock=true;save();return{t:'비품 목록',h:stock()+'<p>“쓰고 나면 제자리에. 경영지원팀”</p>'}},
  seat:()=>{S.seat=true;save();return{t:'사무실 자리표',h:seats()}},
  phone:()=>{S.phone=true;save();return{t:'전화기에 붙은 쪽지',h:phoneNote}},
  sale:()=>{S.sale=true;save();return{t:'할인 안내',h:`<div class="row">${sale}</div>`}},
@@ -246,7 +248,7 @@ desk:()=>({t:'책상 위 물건',h:look('now')}),
  sound:()=>({t:'녹음기',h:`<h3 style="margin-top:0">A면: 출근길</h3><div class="row" style="margin:12px 0"><button id="play" class="go">재생</button></div><div class="waves" id="tape">${TAPE.map(k=>`<div>${wave(k)}</div>`).join('')}</div><h3>B면: 퇴근길</h3><p>아직 녹음이 없다.</p><div class="waves">${MK.map(k=>`<div><b>${M[k]}</b><div data-wave="${k}" style="min-height:54px"></div><button data-hear="${k}">듣기</button><button data-press="${k}">녹음</button></div>`).join('')}</div><h3>B면에 담은 소리</h3><div class="seq" id="seq">${S.seq.map(k=>`<span>${M[k]}</span>`).join('')||'비어 있음'}</div><div class="row"><button id="undo" ${S.seq.length?'':'disabled'}>하나 지우기</button><button id="wipe" ${S.seq.length?'':'disabled'}>모두 지우기</button></div><p class="msg" role="status">${note}</p>`}),
  card:()=>({t:'녹음기 바닥에서 찾은 것',h:`<div class="row"><span class="stamp" role="img" aria-label="도장 유">유</span><p style="flex:1 1 260px"><b>한지유 이사의 결재 도장</b><br>“소리로 퇴근길을 외울 만큼 야근했다는 뜻입니다. 퇴근도 실력입니다. 승인!”</p></div><p>카드키도 한 장 붙어 있다.</p>`}),
  notes:()=>{const A=[];A.push(`<h3 style="margin-top:0">모은 도장</h3><div class="row">${[['제',S.found],['유',S.sound],['?',0],['?',0]].map(([c,y])=>`<span class="stamp ${y?'':'no'}">${y?c:'?'}</span>`).join('')}</div>`);
-   if(S.seat)A.push('<h3>내선표</h3>'+seats());if(S.phone)A.push('<h3>전화기 쪽지</h3>'+phoneNote);if(S.photo)A.push('<h3>낮에 찍은 사진</h3>'+`<div class="scroll">${sheet('day')}</div>`);if(S.desk)A.push('<h3>컴퓨터</h3>'+calls);
+   if(S.seat)A.push('<h3>내선표</h3>'+seats());if(S.phone)A.push('<h3>전화기 쪽지</h3>'+phoneNote);if(S.photo)A.push('<h3>낮에 찍은 사진</h3>'+`<div class="scroll">${sheet('day')}</div>`);if(S.stock)A.push('<h3>비품 목록</h3>'+stock());if(S.desk)A.push('<h3>컴퓨터</h3>'+calls);
    if(S.sale||S.found)A.push(`<h3>무인 매대</h3><div class="row" style="align-items:stretch">${S.found?bill:''}${S.sale?sale:''}</div>`);
    const a=[S.desk&&'컴퓨터 742',S.call&&'답장 정수기',S.box&&'돈통 4900',S.sound&&'퇴근길 소리 전자레인지, 정수기, 냉장고, 커피머신'].filter(Boolean);
    if(a.length)A.push(`<h3>푼 답</h3><p>${a.join('<br>')}</p>`);return{t:'기록장',h:A.join('')}},
@@ -255,7 +257,7 @@ desk:()=>({t:'책상 위 물건',h:look('now')}),
  reset:()=>({t:'처음부터 다시 할까요?',h:`<p>푼 퍼즐과 도장이 모두 지워진다.</p><div class="row"><button class="go" id="yes">다시 시작</button><button id="no">계속하기</button></div>`})
 };
 const HINT={
- desk:['잠긴 컴퓨터','낮에 찍은 사진이 있었죠.','무엇이 옮겨졌나요? 물건에 붙은 스티커도 살펴보세요.','옮겨진 것은 펜, 화분, 머그컵입니다. 스티커 번호를 왼쪽부터 읽으세요.'],
+ desk:['잠긴 컴퓨터','낮에 찍은 사진이 있었죠.','무엇이 옮겨졌나요? 회사 물건에는 번호가 있습니다. 반대편 벽을 살펴보세요.','옮겨진 것은 펜, 화분, 머그컵입니다. 비품 번호를 지금 놓인 순서대로 읽으세요.'],
  call:['부재중 전화','전화기 쪽지에는 번호, 사람, 도장이 함께 있습니다.','24번은 자리표의 어디일까요? 도장 글자는 이름 어디에 있나요?','11은 1팀 1번 자리입니다. 세 사람의 도장을 전화 온 순서로 읽으세요.'],
  water:['선물을 둔 곳','답장에 적은 곳으로 가 보세요.','정수기를 살펴보세요.'],
  box:['무인 매대의 돈통','영수증에서 번진 숫자를 떠올려 보세요.','할인은 적힌 순서대로 적용됩니다.','10% 할인은 받지 못한 손님입니다. 얼마를 돌려받았을까요?'],
@@ -279,7 +281,7 @@ function touch(id){
 function wrong(t){note=t;tone('no');again();const i=$('#body input');if(i){i.focus()}}
 function check(id,v){
   v=v.replace(/[\s,]/g,'');
-  if(id==='desk'){if(v!==ANSWER.desk)return wrong('비밀번호가 맞지 않습니다.');S.desk=true;save();draw();tone('ok');return open('pc')}
+  if(id==='desk'){if(v!==ANSWER.desk)return wrong([...v].sort().join('')==='247'?'틀렸다. 그런데 아주 먼 답은 아닌 것 같다.':'비밀번호가 맞지 않습니다.');S.desk=true;save();draw();tone('ok');return open('pc')}
   if(id==='call'){if(v!==ANSWER.call)return wrong('“거긴 아닌데?”라는 답이 왔다.');S.call=true;save();draw();tone('ok');close();return say('답장을 보내자마자 읽음 표시가 떴다.')}
   if(id==='box'){if(v!==ANSWER.box)return wrong(['5100','4330','5410','3700'].includes(v)?'덜컥. 거의 열릴 뻔했다.':'꿈쩍도 하지 않는다.');S.box=true;S.seq=[];save();draw();tone('ok');return open('sound')}
 }
